@@ -23,7 +23,7 @@ with sync_playwright() as p:
  assert page.locator('#bTime').is_hidden() and page.locator('#disc').is_hidden()
  # Dock: four tabs with Decorate raised in the middle.
  assert dock.locator('> button').evaluate_all('es=>es.map(e=>e.id)')==['hub-tab-today','hub-tab-lane','bEdit','hub-tab-tools','hub-tab-you']
- assert dock.locator('.dock-tab').evaluate_all('es=>es.map(e=>e.textContent)')==['Today','Lane','Tools','You'];assert page.evaluate(cur)==''
+ assert dock.locator('.dock-tab').evaluate_all('es=>es.map(e=>e.textContent)')==['Home','Lane','Tools','You'];assert page.evaluate(cur)==''
  # Today: shared header, lane card, pins, cozy moments; the dock marks the tab.
  page.click('#hub-tab-today');assert body.get_attribute('data-hub')=='today';assert page.evaluate(cur)=='today'
  assert body.locator('.hub-title').inner_text().endswith('afternoon');assert body.locator('.hub-tabs,.hub-settings,.menu-nav,.app-sheet-heading,.home-sheet-actions').count()==0

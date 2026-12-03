@@ -254,6 +254,8 @@ function startLofiRooms() {
       },180);if(taskPortraits.size>=12)taskPortraits.delete(taskPortraits.keys().next().value);taskPortraits.set(key,src);
     }return taskPortraits.get(key);
   }
+  // Clock and date up top, a little weather by the dock (home-tab.js).
+  const hud=LRHomeTab.createHud(document.body);
   const todayUI=LRToday.createView({model:todayTasks,context:()=>({meta,tea:roomTools.tea,focus:rituals.activeFocus,daily:dailyInfo(),streak:store.get('lr.dailyStreak',{}).n||0,letterDraft:!!letters.model.get()?.body,ideaCount:roomTools.homeState.ideas.length}),
     saveWidgetOrder:order=>{const previous=meta.dashboardWidgetOrder;try{meta.dashboardWidgetOrder=order;saveMeta();if(JSON.stringify(store.get('lr.meta',{}).dashboardWidgetOrder)!==JSON.stringify(order))throw Error('Could not save this layout on your device.');}catch(e){meta.dashboardWidgetOrder=previous;throw e;}},
     completeMoment:()=>dailyCheck(dailyInfo().D.id),
@@ -3273,6 +3275,10 @@ function startLofiRooms() {
     if (id === meta.current) { loadRoom(rooms[0].id); baseSig = sig(); undo.length = 0; redo.length = 0; updateRedo(); changed(); save(); updateHeader(); }
     saveIndex(); saveMeta(); openLane();
   }
+  // Every saved room with its contents; the room you're in uses its live, unsaved state.
+  function homeRoomList(){
+    return rooms.slice().sort((a,b)=>a.id-b.id).map(r=>({...r,...((r.id===meta.current?room.serialize():store.get('lr.room.'+r.id,null)) || {items:[]}),id:r.id,name:r.id===meta.current?room.name:r.name}));
+  }
   function roomVillage(parent) {
     const newFlow=()=>{const sec=[...$('#sheetBody').querySelectorAll('h2')].find(e=>/Start a new room/.test(e.textContent));if(sec){sec.scrollIntoView({behavior:view.reducedMotion?'auto':'smooth',block:'start'});sec.classList.remove('flash');void sec.offsetWidth;sec.classList.add('flash');}Sound.blip();};
     villageView=LRRoomViews.mount({parent,store,CAT,current:()=>meta.current,phase:()=>meta.phase,
@@ -3432,7 +3438,8 @@ function startLofiRooms() {
   // ---------------------------------------------------------------
   // Home: one sheet, switched from the dock. Today (the dashboard), the Lane and Tools (the
   // Control Centre) each still build their own content; they just share this header.
-  const HUB_TABS=[['today','Today'],['lane','Lane'],['tools','Tools']];
+  // The first tab shows as Home; its id stays 'today' so saved state keeps working.
+  const HUB_TABS=[['today','Home'],['lane','Lane'],['tools','Tools']];
   const HUB_ICON={
 
     close:'<path d="m6 6 12 12M18 6 6 18"/>',
@@ -3509,7 +3516,8 @@ function startLofiRooms() {
     const label=document.createElement('span');label.textContent='Cozy moments';const count=document.createElement('small');count.textContent=`${found.size} of ${MOMENTS.length}`;
     moments.append(label,count);moments.insertAdjacentHTML('beforeend',hubSvg('chev',18));moments.onclick=()=>{closeSheets();openCozyMoments();};
     wrap.appendChild(moments);
-    panel.prepend(wrap);
+    const homeTab=panel.querySelector(':scope > .home-tab');
+    if(homeTab)homeTab.after(wrap);else panel.prepend(wrap);
   }
   function renderMenu() { glideSheet(renderMenuNow); }
   function renderMenuNow() {
@@ -3528,9 +3536,12 @@ function startLofiRooms() {
     const sections = LRDashboard.menu(body, store, closeSheets);
     let target = sections.Today;
     const h = (tag, cls, html, host=target) => { const el = document.createElement(tag); if (cls) el.className = cls; if (html) el.innerHTML = html; host.appendChild(el); return el; };
-    const todoTab=document.createElement('div');
-    todayUI.mount(target,{openDay:date=>calendar.openDay(date),googleToday:host=>googleTasksUI.mount(host,null,{scheduled:true,todayOnly:true}),tasks:todoTab});
-    frenchUI.mountToday(target.querySelector('.today-duo'),{flip:true});
+    // Home tab: your home and its rooms at a glance (it replaced the old Today page with
+    // its French word and task list; the To-Do list still lives in Tools).
+    LRHomeTab.mount(target,{rooms:homeRoomList,current:()=>meta.current,CAT,CATS:LR.CATS,
+      greeting:LRToday.daypart(meta.phase).greeting+', Cris',
+      thumb:d=>d.id===meta.current?(captureRoomSnapshot(true)||(view.room===room&&!view.capturing?view.snapshot(240):null)):roomSnapshots.get(d.id,meta.phase)?.url,
+      open:r=>{closeSheets();if(r.id!==meta.current)fadeTravel(()=>switchRoom(r.id));}});
     const settingsNotes=[];
     // Settings rows: an icon and a short line under each name.
     const SETTING_INFO={'Music':['🎵','The lofi radio in your room'],'Sound':['🔔','Taps, chimes and little room sounds'],'Vinyl crackle':['💿','Soft hiss and pops under the music'],'Rain':['🌧','Rain on the window'],
@@ -3857,7 +3868,7 @@ function startLofiRooms() {
   let last = performance.now(), t = 0, soundT = 0, clockT = 0, momentT = 0, worldT = 0;
   function loop(now) {
     const dt = Math.min(0.1, (now - last) / 1000); last = now; t += dt;
-    updateRituals(); home.tick(now); todayUI.tick(now); googleTasksUI.tick(now); atlas.tick();
+    updateRituals(); home.tick(now); todayUI.tick(now); hud.tick(meta); googleTasksUI.tick(now); atlas.tick();
     view.weatherIntensity=liveWeather.intensity;
     const liftGoal = state.mode === 'edit' ? (innerWidth < 760 ? 84 : 60) : (innerWidth < 760 ? 24 : 16);
     liftNow += (liftGoal - liftNow) * Math.min(1, dt * 6);

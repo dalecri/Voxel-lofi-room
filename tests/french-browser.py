@@ -79,22 +79,8 @@ with sync_playwright() as p:
  assert again.keys()==saved['cards'].keys()
  same=page.evaluate('''() => {const cards=__lr.french.model.cards();const a=LRFrench.wordOfDay(cards,'2026-10-17'),b=LRFrench.wordOfDay(cards,'2026-10-17');return a.id===b.id && a.id!==LRFrench.wordOfDay(cards,'2026-10-18').id;}''')
  assert same
- page.click('#hub-tab-today');page.click('#hub-tab-today')
- today=page.locator('.french-today')
- assert today.locator('b').inner_text() and today.locator('small').inner_text()
- surface=page.locator('.today-feature-pane.french-soft-background');gradient=surface.evaluate('e=>e.style.backgroundImage');assert 'radial-gradient' in gradient
- expected=page.evaluate('id=>{const e=document.createElement("div");e.style.backgroundImage=LRRoomTools.ideaBackground({id:"french:"+id});return e.style.backgroundImage}',today.get_attribute('data-card-id'));assert gradient==expected
- today.click();assert surface.evaluate('e=>e.style.backgroundImage')==gradient;assert today.get_attribute('aria-pressed')=='true';assert today.locator('.french-example').is_visible()
- # Quick controls are siblings of the flip button and share Wordnest progress.
- quick=page.locator('.french-today-card');word_id=today.get_attribute('data-card-id');known=quick.get_by_role('button',name='Mark as learned',exact=True);learning=quick.get_by_role('button',name='Still learning',exact=True)
- assert today.locator('button').count()==0
- known.click();assert page.evaluate('(id)=>__lr.french.model.progress().cards[id].status',word_id)=='known';assert today.get_attribute('data-card-id')!=word_id;assert today.get_attribute('aria-pressed')=='false';learning_id=today.get_attribute('data-card-id');assert surface.evaluate('e=>e.style.backgroundImage')!=gradient
- learning.click();assert page.evaluate('(id)=>__lr.french.model.progress().cards[id].status',learning_id)=='learning';assert today.get_attribute('data-card-id') not in [word_id,learning_id];assert today.get_attribute('aria-pressed')=='false';assert quick.get_by_role('button',name='Next word →',exact=True).count()==0
- for _ in range(page.evaluate('LRFrench.GAP')):known.click()
- assert today.get_attribute('data-card-id')==learning_id;assert learning.get_attribute('aria-pressed')=='true';assert not page.evaluate('__lr.french.active')
- for width in (320,390,1280):
-  page.set_viewport_size({'width':width,'height':844});quick.scroll_into_view_if_needed();assert quick.evaluate('e=>e.scrollWidth<=e.clientWidth');assert quick.locator('.french-quick-actions').evaluate('e=>[...e.children].every(b=>b.getBoundingClientRect().width>=44)');page.screenshot(path=f'/tmp/french-quick-{width}.png')
- page.reload(wait_until='networkidle');page.wait_for_function('!!window.__lr?.french');page.wait_for_function('__lr.french.model.cards().length===803');assert page.evaluate('(id)=>__lr.french.model.progress().cards[id].status',word_id)=='known';assert page.evaluate('(id)=>__lr.french.model.progress().cards[id].status',learning_id)=='learning';assert page.evaluate('__lr.french.model.quickWord().id')!=word_id
+ # The word of the day retired with the Today page: the Home tab shows the house instead.
+ page.click('#hub-tab-today');assert page.locator('#sheetBody .home-tab').is_visible();assert page.locator('.french-today').count()==0
  page.click('#hub-tab-today');page.click('#hub-tab-today')
 
  page.evaluate('__lr.french.open()')
@@ -108,10 +94,8 @@ with sync_playwright() as p:
  assert page.locator('.french-card').is_visible()
  close=page.get_by_role('button',name='Close French corner',exact=True);close.focus();page.keyboard.press('Shift+Tab');assert page.get_by_role('button',name='Choose decks',exact=True).evaluate('e=>e===document.activeElement');page.keyboard.press('Tab');assert close.evaluate('e=>e===document.activeElement');page.keyboard.press('Escape');assert not page.evaluate('__lr.french.active');assert page.locator('#sheet').get_attribute('aria-hidden')=='true';assert page.evaluate('document.activeElement.classList.contains("dock-tab")')
  page.evaluate('__lr.french.open()');page.locator('#sheet').click(position={'x':5,'y':5});assert not page.evaluate('__lr.french.active');page.evaluate('__lr.french.open();__lr.calendar.openDay("2026-10-20")');assert not page.evaluate('__lr.french.active');assert page.locator('#frenchView').count()==0;page.keyboard.press('Escape')
- # The final mastered card leaves a calm empty state and a usable keyboard focus.
- page.evaluate("__lr.french.close();__lr.french.model.setCards([{id:'quick-final',deck:'d',fr:'Merci',en:'Thank you'}]);__lr.french.refresh()")
- page.click('#hub-tab-today');page.click('#hub-tab-today');page.locator('.french-today-card .french-review-known').click();assert page.locator('.french-review-done').is_visible();assert page.locator('.french-quick-actions').is_hidden();assert page.locator('.french-review-done').evaluate('e=>e===document.activeElement')
+ page.evaluate("__lr.french.close()")
  assert not errors,errors
- print('PASS: direct French study sheet, decks, grading and persistence, Today word, focus trap/return, backdrop/Escape/Close, sheet switching, phone/desktop bounds',flush=True)
+ print('PASS: direct French study sheet, decks, grading and persistence, no word of the day on Home, focus trap/return, backdrop/Escape/Close, sheet switching, phone/desktop bounds',flush=True)
  browser.close()
 server.shutdown()

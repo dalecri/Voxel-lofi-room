@@ -20,7 +20,7 @@ with sync_playwright() as p:
 
  assert page.locator('header .chips > button:visible').evaluate_all('es=>es.map(e=>e.id)')==['bUndo','bSurprise','bShare'];assert page.locator('.explorebar > button').evaluate_all('es=>es.map(e=>e.id)')==['hub-tab-today','hub-tab-lane','bEdit','hub-tab-tools','hub-tab-you']
  assert page.locator('#bPhoto,#bMusic,#rotL,#rotR').count()==0
- page.click('#hub-tab-today');assert page.locator('.dock .dock-tab').evaluate_all('es=>es.map(e=>e.textContent)')==['Today','Lane','Tools','You'];assert page.locator('#sheetBody .menu-nav').count()==0;page.keyboard.press('Escape')
+ page.click('#hub-tab-today');assert page.locator('.dock .dock-tab').evaluate_all('es=>es.map(e=>e.textContent)')==['Home','Lane','Tools','You'];assert page.locator('#sheetBody .menu-nav').count()==0;page.keyboard.press('Escape')
  for width in [320,390,1280]:
   page.set_viewport_size({'width':width,'height':900});page.click('#hub-tab-tools');home=page.locator('#homeView');home.wait_for();assert home.locator('.home-settings,.home-shortcut').count()==0
   assert home.locator('input').count()==0

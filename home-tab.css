@@ -1,0 +1,36 @@
+/* Home tab: your home at a glance, then one row per room. */
+.home-tab { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+.home-tab-card { padding: 16px 18px; border: 1px solid var(--line); border-radius: 24px; background: var(--chip); }
+.home-tab-hello { margin: 0 0 12px; font: 600 20px/1.2 Fredoka, var(--font); color: var(--ink); }
+.home-tab-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.home-tab-stat { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.home-tab-stat b { font: 600 24px/1 Fredoka, var(--font); color: var(--ink); }
+.home-tab-stat small { font-size: 12px; color: var(--ink-dim); }
+.home-tab-cats { margin: 12px 0 0; font-size: 13px; font-weight: 700; color: var(--ink-dim); }
+
+.home-tab-rooms { display: flex; flex-direction: column; gap: 8px; }
+.home-tab-room { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 68px; padding: 6px 14px 6px 6px; border: 1px solid var(--line); border-radius: 20px; background: var(--panel-solid); color: var(--ink); text-align: left; font: inherit; cursor: pointer; }
+.home-tab-room:hover { background: var(--chip); }
+.home-tab-room:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.home-tab-room.is-here { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.home-tab-thumb { width: 56px; height: 56px; border-radius: 15px; overflow: hidden; background: var(--chip); display: grid; place-items: center; color: var(--ink-dim); }
+.home-tab-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.home-tab-room-copy { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.home-tab-room-copy b { display: flex; align-items: center; gap: 8px; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-tab-room-copy small { font-size: 12px; color: var(--ink-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-tab-here { padding: 2px 8px; border-radius: 99px; background: var(--accent); color: var(--panel-solid); font-size: 11px; font-weight: 800; }
+.home-tab-lamps { font-size: 12px; font-weight: 700; color: var(--ink-dim); white-space: nowrap; }
+
+/* Corner readouts on the room: clock and date top left, weather top right, just under the top bar. */
+.hud { position: fixed; z-index: 11; display: flex; align-items: baseline; gap: 6px; padding: 5px 11px; border-radius: 99px; background: color-mix(in srgb, var(--panel-solid) 72%, transparent); color: var(--ink); font: 700 13px/1.2 var(--font); pointer-events: none; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: opacity .25s; }
+.hud b { font-weight: 800; }
+.hud span { color: var(--ink-dim); font-weight: 700; }
+.hud-clock { top: calc(env(safe-area-inset-top) + 80px); left: max(16px, env(safe-area-inset-left)); }
+.hud-weather { top: calc(env(safe-area-inset-top) + 80px); right: max(16px, env(safe-area-inset-right)); align-items: center; }
+.hud-weather .hud-icon { font-size: 15px; color: var(--ink); }
+.hud-weather b[hidden] { display: none; }
+/* Only on the room in Explore: hidden while decorating, in sheets, photos and walks. */
+body:not(.exploring) .hud,
+body:has(#sheet.open) .hud,
+body:has(#photo.open) .hud,
+body.character .hud { opacity: 0; }

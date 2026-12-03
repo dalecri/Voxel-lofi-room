@@ -378,6 +378,12 @@ Verify with `node --test tests/*.test.cjs`, `npm run build`, and `python3 tests/
 
 `python3 tests/uiux-browser.py` covers the live-review regressions at 390px and desktop: progress is separate from Rename; H, Escape, Close and Menu dismiss the menu; Decorate never persists across reloads and exposes only its current enter/exit control. It also checks heading/help spacing and accessible switch states, including focus after changing a setting.
 
+## Home tab and corner readouts
+
+The first dock tab is **Home**: a greeting, your home's totals (rooms, pieces, plants, cats by name) and one row per saved room with its picture, pieces, cats, plants and how many lamps are on. Tap a room to go there. The lane card, pinned tools and Cozy moments follow. The French word of the day and the task list are no longer on this page; To-Do stays in Tools and French in its own corner. The tab's id is still `today`, so saved state keeps working.
+
+While exploring, the time and date sit top left and a small weather readout sits top right (temperature with Live weather on, otherwise one word like "Snow"). Both hide in Decorate, in sheets and in photos. The code is `home-tab.js` and `home-tab.css`. Verify with `node --test tests/home-tab.test.cjs` and, after building, `python3 tests/home-tab-browser.py`.
+
 ## Your Space and Today
 
 The menu is called **Your Space**. Today keeps the Daily Moment and streak and replaces the old Rituals shortcuts with a sky card and **Little things** checklist. It shows the real local date/time, room daypart, current weather and, with Live weather enabled, temperature and this hour's precipitation chance. Missing forecasts are never estimated; older readings are marked cached. The checklist and weather appear only in Your Space. The weather card also shows your little roommate beside the readings. The checklist uses device-private `lr.todayTasks`, outside every room share. Local tasks stay until checked or removed. Google Tasks is a second little tab on the same To-Do notepad (To-Do · Google); it syncs its check-offs to Google after consent, and the notepad remembers which tab you last used.
