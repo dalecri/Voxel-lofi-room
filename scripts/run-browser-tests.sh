@@ -17,5 +17,9 @@ while read -r status name; do
   echo "$status $name" >> test-results/summary.txt
 done < test-results/first-run.txt
 cat test-results/summary.txt
+# For real failures, show the end of the log right here so you don't need to download anything.
+for name in $(grep '^FAIL' test-results/summary.txt | cut -d' ' -f2); do
+  echo; echo "----- $name (last lines) -----"; tail -n 15 "test-results/$name.retry.log"
+done
 echo "$(grep -c '^PASS' test-results/summary.txt) passed, $(grep -c '^FLAKY' test-results/summary.txt) flaky, $(grep -c '^FAIL' test-results/summary.txt) failed"
 ! grep -q '^FAIL' test-results/summary.txt
