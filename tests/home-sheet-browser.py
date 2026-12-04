@@ -41,6 +41,10 @@ with sync_playwright() as p:
  page.click('#hub-tab-tools');assert page.evaluate('__lr.home.active');assert body.get_attribute('data-hub')=='tools';assert page.evaluate(cur)=='tools'
  shelves=body.locator('.home-group-title').evaluate_all('es=>es.map(e=>e.textContent)');assert shelves[:4]==['Write','Track','Unwind','Make'],shelves
  assert body.locator('#homeView [data-app]').count()>20;assert body.locator('#homeView .home-app small:visible').count()==0
+ assert body.locator('.hub-title').inner_text()=='Tools';assert body.locator('.hub-head .home-sort').is_visible()
+ assert body.locator('.home-group-title').evaluate_all('es=>es.map(e=>e.textContent)')[-1]=='More'
+ assert body.locator('#homeView .home-app b').evaluate_all('es=>es.filter(b=>b.scrollWidth>b.clientWidth+1).length')==0
+ assert not any(t in body.locator('#homeView .home-app-icon').all_inner_texts() for t in ['✓','☺','♫','▦','◎','▧'])
  # Any other sheet (a tool) covers the dock; closing returns focus to the dock.
  body.locator('#homeView [data-app=tea]').click();page.wait_for_timeout(400);assert body.get_attribute('data-hub') is None;assert dock.evaluate('e=>getComputedStyle(e).pointerEvents')=='none'
  page.keyboard.press('Escape');page.wait_for_timeout(400);assert page.evaluate('document.activeElement.classList.contains("dock-tab")')
@@ -67,6 +71,6 @@ with sync_playwright() as p:
    for tab in ['today','lane','tools','you']:
     page.click('#hub-tab-'+tab);assert body.evaluate('e=>e.scrollWidth<=e.clientWidth'),(phase,width,tab);assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
  assert not errors,errors
- print('PASS home dock: top bar, dock tabs over Home, drawn street, grouped tools, You page with profile, time picker and switch rows, focus return, no overflow',flush=True)
+ print('PASS home dock: top bar, dock tabs over Home, drawn street, grouped tools as cards with one-line names, You page with profile, time picker and switch rows, focus return, no overflow',flush=True)
  browser.close()
 server.shutdown()

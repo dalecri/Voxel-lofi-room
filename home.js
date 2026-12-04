@@ -57,14 +57,22 @@
     ['Track',['todo','habits','mood','calendar','tally','savings','groceries']],
     ['Unwind',['tea','breathing','sound','french','digest']],
     ['Make',['sketch','wardrobe','camera','photos','scenes']],
-    ['Around',['rooms','merchant','moments']],
   ];
+  // Everything else (the merchant, room hopping, your own links and games) shares one last
+  // shelf, More, so no shelf is left holding a single tile.
+  const MORE_FIRST=['rooms','merchant','moments'];
   function groupApps(rows){
     const by=new Map(rows.map(p=>[p.id,p])),used=new Set(),out=[];
     for(const [name,ids] of GROUPS){const list=ids.map(id=>by.get(id)).filter(Boolean);list.forEach(p=>used.add(p.id));if(list.length)out.push([name,list]);}
-    const rest=rows.filter(p=>!used.has(p.id));out.push(['Apps',rest]);
+    const first=MORE_FIRST.map(id=>by.get(id)).filter(Boolean);first.forEach(p=>used.add(p.id));
+    out.push(['More',[...first,...rows.filter(p=>!used.has(p.id))]]);
     return out;
   }
+  // Every tool tile shows a colour emoji; these few used plain line glyphs.
+  const ICON_FIX={todo:'✅',mood:'😊',sound:'📻',tally:'💪',sketch:'🎨',camera:'🎥',scenes:'🖼️'};
+  // Short tile names where the full one won't fit on a phone (the full name stays for screen readers).
+  const SHORT_NAME={french:'French',merchant:'Merchant'};
+  const tileIcon=p=>ICON_FIX[p.id]||(p.custom&&p.icon==='☆'?'🔗':p.icon);
   let searchId=0;
   function createSearch({sources,navigate,toggleHost}) {
     const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
@@ -117,9 +125,9 @@
       let grid=appGrid;
       for(const [name,list] of groups){
         if(grouped){const sec=el('section','home-group');sec.setAttribute('aria-label',name);sec.appendChild(el('h3','home-group-title',name));grid=el('div','home-apps home-group-grid');sec.appendChild(grid);appGrid.appendChild(sec);}
-        for(const p of list){const b=el('button','home-app'),icon=el('span','home-app-icon',p.icon),copy=el('span');b.type='button';b.dataset.app=p.id;icon.setAttribute('aria-hidden','true');if(p.iconSrc){const art=el('img','mail-access-icon');art.src=p.iconSrc;art.alt='';icon.replaceChildren(art);}copy.append(el('b','',p.label),el('small','muted',p.description));b.append(icon,copy);if(p.description)b.title=p.description;b.onclick=()=>{if(p.url&&!p.inApp){actions.launch(p);return;}depart(()=>actions.launch(p),p.id);};grid.appendChild(b);}
+        for(const p of list){const b=el('button','home-app'),icon=el('span','home-app-icon',tileIcon(p)),copy=el('span');b.type='button';b.dataset.app=p.id;icon.setAttribute('aria-hidden','true');if(p.iconSrc){const art=el('img','mail-access-icon');art.src=p.iconSrc;art.alt='';icon.replaceChildren(art);}copy.append(el('b','',SHORT_NAME[p.id]||p.label),el('small','muted',p.description));if(SHORT_NAME[p.id])b.setAttribute('aria-label',p.label);b.append(icon,copy);if(p.description)b.title=p.description;b.onclick=()=>{if(p.url&&!p.inApp){actions.launch(p);return;}depart(()=>actions.launch(p),p.id);};grid.appendChild(b);}
       }
-      const add=el('button','home-app home-app-add');add.type='button';add.textContent='＋ Add your own';add.onclick=()=>depart(()=>actions.addPortal(),'add');grid.appendChild(add);lastPreviewKey=null;updatePreviews();
+      const add=el('button','home-app home-app-add');add.type='button';add.setAttribute('aria-label','Add your own');const addIcon=el('span','home-app-icon','＋'),addCopy=el('span');addIcon.setAttribute('aria-hidden','true');addCopy.appendChild(el('b','','Add'));add.append(addIcon,addCopy);add.onclick=()=>depart(()=>actions.addPortal(),'add');grid.appendChild(add);lastPreviewKey=null;updatePreviews();
     }
     appSearch.oninput=launchApps;
     let active=false,next=0;

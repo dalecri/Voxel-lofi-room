@@ -1,0 +1,36 @@
+/* Tools tab: each shelf is one rounded card with a tidy 4-across grid of tiles.
+   Same look as the You page. Knobs first. */
+#sheetBody[data-hub="tools"] {
+  --tools-radius: 22px;      /* roundness of each shelf card */
+  --tools-icon: 48px;        /* size of the icon square on each tile */
+  --tools-cols: 4;           /* tiles per row (3 on very narrow phones) */
+}
+#sheetBody[data-hub="tools"] .home-view { padding-bottom: 120px; }   /* room for the dock */
+#sheetBody[data-hub="tools"] .home-app-controls:empty { display: none; }
+#sheetBody[data-hub="tools"] .hub-head .home-sort-wrap { margin-left: auto; }
+#sheetBody[data-hub="tools"] .hub-head .home-sort-wrap + .sheet-close { margin-left: 8px; }
+
+/* Shelves */
+#sheetBody[data-hub="tools"] .home-apps.is-grouped { display: flex; flex-direction: column; gap: 20px; }
+#sheetBody[data-hub="tools"] .home-group { display: block; }
+#sheetBody[data-hub="tools"] .home-group-title { margin: 0 6px 8px; color: var(--ink-dim); font: 700 13px/1 var(--font); letter-spacing: 0; text-transform: none; }
+#sheetBody[data-hub="tools"] .home-apps.home-group-grid,
+#sheetBody[data-hub="tools"] .home-apps:not(.is-grouped) { display: grid; grid-template-columns: repeat(var(--tools-cols), minmax(0, 1fr)); gap: 4px 2px; padding: 12px 6px; border-radius: var(--tools-radius); background: var(--chip); }
+
+/* One tile: icon square on top, one-line name under it */
+#sheetBody[data-hub="tools"] .home-app { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 7px; min-width: 0; min-height: 0; margin: 0; padding: 6px 2px 8px; border: 0; border-radius: 16px; background: transparent; color: var(--ink); box-shadow: none; cursor: pointer; }
+#sheetBody[data-hub="tools"] .home-app:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+#sheetBody[data-hub="tools"] .home-app:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+#sheetBody[data-hub="tools"] .home-app-icon { display: grid; place-items: center; width: var(--tools-icon); height: var(--tools-icon); border-radius: 15px; background: var(--panel-solid); font-size: 24px; line-height: 1; box-shadow: 0 1px 2px #00000014; }
+#sheetBody[data-hub="tools"] .home-app-icon img { width: 30px; height: 30px; object-fit: contain; }
+#sheetBody[data-hub="tools"] .home-app > span:nth-child(2) { display: block; width: 100%; min-width: 0; }
+#sheetBody[data-hub="tools"] .home-app b { display: block; overflow: hidden; color: var(--ink); font: 700 12px/1.2 var(--font); text-align: center; white-space: nowrap; text-overflow: ellipsis; }
+#sheetBody[data-hub="tools"] .home-app small,
+#sheetBody[data-hub="tools"] .home-furniture,
+#sheetBody[data-hub="tools"] .home-asset-hint { display: none; }
+
+/* The Add tile: a dashed empty square */
+#sheetBody[data-hub="tools"] .home-app-add .home-app-icon { background: transparent; border: 2px dashed color-mix(in srgb, var(--ink) 28%, transparent); box-shadow: none; color: var(--ink-dim); font: 600 22px/1 var(--font); }
+#sheetBody[data-hub="tools"] .home-app-add b { color: var(--ink-dim); }
+
+@media (max-width: 340px) { #sheetBody[data-hub="tools"] { --tools-cols: 3; } }

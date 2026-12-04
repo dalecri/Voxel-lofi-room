@@ -74,18 +74,6 @@ body:has(#sheet.open #sheetBody[data-hub]) .dock #bEdit { visibility: hidden; }
 #sheetBody[data-hub="lane"] .lane[data-phase=night] .lane-front[aria-expanded=true] { background: #ffffff26; }
 
 /* ---- Tools: grouped shelves of small square tiles ---- */
-#sheetBody[data-hub="tools"] .home-apps.is-grouped { display: grid; gap: 20px; grid-template-columns: 1fr; }
-#sheetBody[data-hub="tools"] .home-group { display: grid; gap: 10px; }
-#sheetBody[data-hub="tools"] .home-group-title { margin: 0 4px; color: var(--ink-dim); font: 800 12px/1 var(--font); letter-spacing: .1em; text-transform: uppercase; }
-#sheetBody[data-hub="tools"] .home-apps.home-group-grid, #sheetBody[data-hub="tools"] .home-apps:not(.is-grouped) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-#sheetBody[data-hub="tools"] .home-app { display: flex; flex-direction: column; align-items: center; justify-content: center; flex-wrap: nowrap; gap: 6px; min-height: 80px; padding: 10px 4px; border: 0; border-radius: 18px; background: var(--chip); text-align: center; }
-#sheetBody[data-hub="tools"] .home-app > span:nth-child(2) { flex: none; }
-#sheetBody[data-hub="tools"] .home-app-icon { font-size: 24px; line-height: 1; }
-#sheetBody[data-hub="tools"] .home-app b { font: 800 12px/1.15 var(--font); overflow-wrap: normal; word-break: normal; }
-#sheetBody[data-hub="tools"] .home-app small, #sheetBody[data-hub="tools"] .home-furniture, #sheetBody[data-hub="tools"] .home-asset-hint { display: none; }
-#sheetBody[data-hub="tools"] .home-app-add { font: 800 12px/1.15 var(--font); color: var(--ink-dim); }
-#sheetBody[data-hub="tools"] .home-app:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-@media (max-width: 340px) { #sheetBody[data-hub="tools"] .home-apps.home-group-grid, #sheetBody[data-hub="tools"] .home-apps:not(.is-grouped), #sheetBody[data-hub="today"] .hub-pins { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* ---- You (Settings): time of day up top, then every switch as a tile, dark when on ---- */
 #sheetBody[data-hub="settings"] .hub-head .hub-title { text-align: left; }
@@ -94,3 +82,4 @@ body:has(#sheet.open #sheetBody[data-hub]) .dock #bEdit { visibility: hidden; }
 body.visiting-lane .explorebar.dock { display: grid !important; }
 body.visiting-lane .dock #bEdit { visibility: hidden; }
 body.visiting-lane .lane-visit-bar { bottom: calc(var(--sab) + 104px); }
+@media (max-width: 340px) { #sheetBody[data-hub="today"] .hub-pins { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

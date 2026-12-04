@@ -3481,7 +3481,9 @@ function startLofiRooms() {
   }
   function mountHubNav(tab){
     const body=$('#sheetBody');body.dataset.hub=tab;store.set('lr.hubTab',tab);
-    hubHeader(body,{title:hubTitle()});
+    hubHeader(body,{title:tab==='tools'?'Tools':hubTitle()});
+    // Tools: the sort button sits in the header beside Close instead of floating on its own row.
+    if(tab==='tools'){const sort=body.querySelector('.home-sort-wrap'),close=body.querySelector('.hub-head .sheet-close');if(sort&&close)close.before(sort);}
     if(tab==='lane')hubLane(body);
     if(tab==='today')hubToday(body.querySelector('#menu-today'));
     updateDock();
