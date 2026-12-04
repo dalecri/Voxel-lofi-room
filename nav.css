@@ -88,19 +88,7 @@ body:has(#sheet.open #sheetBody[data-hub]) .dock #bEdit { visibility: hidden; }
 @media (max-width: 340px) { #sheetBody[data-hub="tools"] .home-apps.home-group-grid, #sheetBody[data-hub="tools"] .home-apps:not(.is-grouped), #sheetBody[data-hub="today"] .hub-pins { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* ---- You (Settings): time of day up top, then every switch as a tile, dark when on ---- */
-#sheetBody[data-hub="settings"] #menu-settings .settings-group .settings-toggle-grid:not(:has(.settings-action)) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-#sheetBody[data-hub="settings"] #menu-settings .settings-group .toggle:not(.settings-action) { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 8px; min-height: 78px; padding: 12px; border: 0; border-radius: 18px; background: var(--chip); text-align: left; }
-#sheetBody[data-hub="settings"] #menu-settings .toggle:not(.settings-action) i,
-#sheetBody[data-hub="settings"] #menu-settings .toggle:not(.settings-action) .toggle-copy small { display: none; }
-#sheetBody[data-hub="settings"] #menu-settings .toggle:not(.settings-action) .toggle-icon { width: auto; height: auto; margin: 0; padding: 0; background: none; font-size: 20px; line-height: 1; }
-#sheetBody[data-hub="settings"] #menu-settings .toggle:not(.settings-action) .toggle-name { font: 800 13px/1.15 var(--font); }
-#sheetBody[data-hub="settings"] #menu-settings .toggle.on:not(.settings-action) { background: var(--ink); color: var(--panel-solid); }
-#sheetBody[data-hub="settings"] #menu-settings .toggle.on:not(.settings-action) .toggle-name { color: var(--panel-solid); }
-#sheetBody[data-hub="settings"] #menu-settings .toggle:not(.settings-action):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-#sheetBody[data-hub="settings"] #menu-settings .settings-group .settings-tool-theme.settings-time { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 8px; }
-#sheetBody[data-hub="settings"] #menu-settings .settings-time .chipbtn { font-size: 13px; padding: 0 4px; }
 #sheetBody[data-hub="settings"] .hub-head .hub-title { text-align: left; }
-@media (max-width: 340px) { #sheetBody[data-hub="settings"] #menu-settings .settings-group .settings-toggle-grid:not(:has(.settings-action)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ---- Out on the Lane the dock stays, so Home is still a tap away; Decorate waits for home ---- */
 body.visiting-lane .explorebar.dock { display: grid !important; }

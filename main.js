@@ -3488,7 +3488,7 @@ function startLofiRooms() {
   }
   function mountSettingsHeader(){
     const body=$('#sheetBody');body.dataset.hub='settings';
-    hubHeader(body,{title:'Settings'});updateDock();
+    hubHeader(body,{title:'You'});updateDock();
   }
   // The Lane tab: the day's finds, the walk and its errands sit together in one card.
   function hubLane(body){
@@ -3553,7 +3553,9 @@ function startLofiRooms() {
       const parts=label.match(/^(.*?) \((.*)\)$/),name=parts?parts[1]:label;
       if(parts)settingsNotes.push([name,parts[2]]);
       const info=SETTING_INFO[name]||[],desc=info[1]||(parts?parts[2]:'');
-      const r = h('button', 'toggle' + (on ? ' on' : ''), `${info[0]?`<span class="toggle-icon" aria-hidden="true">${info[0]}</span>`:''}<span class="toggle-copy"><span class="toggle-name">${name}</span>${desc?`<small>${desc}</small>`:''}</span><i aria-hidden="true"></i>`);
+      // You page row: icon, name and an on/off switch on the right. The longer line goes in Help.
+      if(desc&&!parts)settingsNotes.push([name,desc]);
+      const r = h('button', 'toggle you-row' + (on ? ' on' : ''), `<span class="toggle-icon" aria-hidden="true">${info[0]||'•'}</span><span class="toggle-copy"><span class="toggle-name">${name}</span></span><i class="you-switch" aria-hidden="true"></i>`);
       r.type='button';r.setAttribute('aria-label',label);
       if(parts)r.title=parts[2];
       r.setAttribute('role','switch'); r.setAttribute('aria-pressed',String(!!on)); r.setAttribute('aria-checked',String(!!on));
@@ -3561,14 +3563,30 @@ function startLofiRooms() {
     };
     target = sections.Settings;
     const settingsPanel=target;
+    settingsPanel.classList.add('you-page');
+    // You card: who this is, and whether the home is backed up.
+    const lastBackupAt=store.get(LRBackup.LAST,null);
+    const you=h('section','you-card');you.setAttribute('aria-label','You');
+    you.innerHTML=`<span class="you-avatar" aria-hidden="true">C</span><span class="you-who"><b>Cris</b><small></small></span>`;
+    you.querySelector('small').textContent=lastBackupAt?`Backed up ${backupAge(lastBackupAt)}`:'Not backed up yet';
     // Grouped settings: a small heading, then full-width rows.
     const group=(title)=>{target=settingsPanel;const sec=h('section','settings-group');sec.setAttribute('aria-label',title);const head=document.createElement('h3');head.className='settings-group-title';head.textContent=title;sec.appendChild(head);const grid=document.createElement('div');grid.className='settings-toggle-grid';grid.setAttribute('aria-label',title+' settings');sec.appendChild(grid);target=grid;return sec;};
     // Time of day lives here now: pick a daypart, or let the room follow the real clock.
     const timeGroup=group('Time');
-    const timeRow=document.createElement('div');timeRow.className='settings-tool-theme settings-time';timeRow.setAttribute('role','radiogroup');timeRow.setAttribute('aria-label','Time of day');
-    for(const [id,label] of Object.entries(LRHome.PHASES)){const b=document.createElement('button');b.type='button';b.className='chipbtn';b.textContent=label;b.dataset.phase=id;b.setAttribute('role','radio');b.setAttribute('aria-checked',String(meta.phase===id));b.onclick=()=>{meta.realtime=false;setPhase(id,true);saveMeta();Sound.turn();renderMenu();};timeRow.appendChild(b);}
+    // One picker: Auto follows the real clock, or hold the room at one time of day.
+    const timeRow=document.createElement('div');timeRow.className='settings-tool-theme settings-time you-seg';timeRow.setAttribute('role','radiogroup');timeRow.setAttribute('aria-label','Time of day');
+    const TIME_ICONS={auto:'🕰',morning:'🌅',day:'☀️',evening:'🌇',night:'🌙'};
+    for(const [id,label] of [['auto','Auto'],...Object.entries(LRHome.PHASES)]){
+      const b=document.createElement('button');b.type='button';b.className='chipbtn';b.dataset.phase=id;b.setAttribute('role','radio');
+      const picked=id==='auto'?!!meta.realtime:(!meta.realtime&&meta.phase===id);
+      b.setAttribute('aria-checked',String(picked));b.setAttribute('aria-label',id==='auto'?'Auto (follow the clock)':label);
+      b.innerHTML=`<span aria-hidden="true">${TIME_ICONS[id]}</span><small>${label}</small>`;
+      b.onclick=id==='auto'?()=>{meta.realtime=true;saveMeta();setPhase(realPhase(),true);renderMenu();}:()=>{meta.realtime=false;setPhase(id,true);saveMeta();Sound.turn();renderMenu();};
+      timeRow.appendChild(b);
+    }
     timeGroup.insertBefore(timeRow,target);
-    toggle('Follow the clock (morning, afternoon, evening, night)', meta.realtime, () => { meta.realtime = !meta.realtime; saveMeta(); if (meta.realtime) setPhase(realPhase(), true); });
+    target.remove();
+    settingsNotes.push(['Auto','The room follows the real clock: morning, afternoon, evening and night.']);
     group('Sound');
     toggle('Music', !!meta.music, () => setControl('music',!meta.music));
     toggle('Sound', Sound.on, () => setControl('sound',!Sound.on));
@@ -3576,7 +3594,7 @@ function startLofiRooms() {
     toggle('Rain', meta.weather==='rain' || meta.weather==='storm', () => setControl('rain',!(meta.weather==='rain' || meta.weather==='storm')));
     const look=group('Look');
     // Tool colors: each tool's pastel, or one calm light or dark palette for all of them.
-    const themeRow=document.createElement('div');themeRow.className='settings-tool-theme';themeRow.setAttribute('role','radiogroup');themeRow.setAttribute('aria-label','Tool colors');
+    const themeRow=document.createElement('div');themeRow.className='settings-tool-theme you-seg';themeRow.setAttribute('role','radiogroup');themeRow.setAttribute('aria-label','Tool colors');
     const themeLabel=document.createElement('span');themeLabel.className='settings-tool-theme-label';themeLabel.textContent='Tool colors';themeRow.appendChild(themeLabel);
     for(const [id,label] of [['pastel','Pastel'],['light','Light'],['dark','Dark']]){const b=document.createElement('button');b.type='button';b.className='chipbtn';b.textContent=label;b.setAttribute('role','radio');b.setAttribute('aria-checked',String((meta.toolTheme||'pastel')===id));b.onclick=()=>{meta.toolTheme=id;saveMeta();applyToolTheme();renderMenu();};themeRow.appendChild(b);}
     look.insertBefore(themeRow,target);
@@ -3598,14 +3616,17 @@ function startLofiRooms() {
     settingsNotes.push(['Live weather','Uses approximate location with Open-Meteo. Your exact location is never saved or sent. Updates every 30 minutes.']);
     // Your data: one file with everything, and a way to bring it back.
     group('Your data');
-    const action=(icon,name,desc,fn)=>{const b=h('button','toggle settings-action',`<span class="toggle-icon" aria-hidden="true">${icon}</span><span class="toggle-copy"><span class="toggle-name">${name}</span><small></small></span><span class="settings-action-go" aria-hidden="true">›</span>`);b.type='button';b.querySelector('small').textContent=desc;b.onclick=fn;return b;};
-    const lastBackup=store.get(LRBackup.LAST,null);
-    action('💾','Back up my home',lastBackup?`Last backup ${backupAge(lastBackup)} · saves one file you keep`:'Save your rooms, notes and everything else to one file you keep',exportBackup).id='bBackup';
-    action('📥','Restore from a backup','Bring a backup file back onto this phone',pickBackup).id='bRestore';
+    const action=(icon,name,value,fn)=>{const b=h('button','toggle settings-action you-row',`<span class="toggle-icon" aria-hidden="true">${icon}</span><span class="toggle-copy"><span class="toggle-name">${name}</span></span><span class="you-value"></span><span class="settings-action-go" aria-hidden="true">›</span>`);b.type='button';b.querySelector('.you-value').textContent=value;b.setAttribute('aria-label',name+(value?', '+value:''));b.onclick=fn;return b;};
+    action('💾','Back up my home',lastBackupAt?backupAge(lastBackupAt):'Never',exportBackup).id='bBackup';
+    action('📥','Restore from a backup','',pickBackup).id='bRestore';
+    settingsNotes.push(['Back up my home','Saves your rooms, notes and everything else to one file you keep.'],['Restore from a backup','Brings a backup file back onto this device.']);
     target=settingsPanel;
-    const settingsHelp=h('details','settings-help'),helpTitle=document.createElement('summary');helpTitle.textContent='About these settings';settingsHelp.appendChild(helpTitle);
-    for(const [name,description] of settingsNotes){const p=document.createElement('p'),b=document.createElement('b');b.textContent=name+': ';p.append(b,document.createTextNode(description));settingsHelp.appendChild(p);}
-    h('p', 'muted small', 'Explore: drag to look around, pinch to zoom, double-tap to zoom in, tap lamps, records, plants and cats. Decorate: Add places things (tap or drag), Move drags them, Turn spins them, Paint changes walls, floors and colours, Remove puts things away. Small things like mugs and lamps sit on desks, tables and shelves. On a computer: left-drag or right-drag spins, the wheel zooms (or scrolls the tray when the mouse is over it), middle-drag pans. Keys: 1–5 tools, ←/→ pick from the tray, ↑/↓ switch tabs, R turns the piece you’re placing or the one under the mouse, Delete removes it, Q/E turn the room, X switches Explore/Decorate, G makes a surprise room, M plays music, Ctrl+Z or U undoes, Esc goes back.');
+    // Help: everything the rows used to explain, folded away in one place.
+    const settingsHelp=h('details','settings-help you-help'),helpTitle=document.createElement('summary');helpTitle.innerHTML='<span class="toggle-icon" aria-hidden="true">❔</span><span>Help and shortcuts</span>';settingsHelp.appendChild(helpTitle);
+    const helpList=(title,rows)=>{const hd=document.createElement('h4');hd.textContent=title;const ul=document.createElement('ul');for(const [b,t] of rows){const li=document.createElement('li'),bb=document.createElement('b');bb.textContent=b;li.append(bb,document.createTextNode(' '+t));ul.appendChild(li);}settingsHelp.append(hd,ul);};
+    helpList('Settings',settingsNotes.map(([n,d])=>[n,d.charAt(0).toUpperCase()+d.slice(1).replace(/\.?$/,'.')]));
+    helpList('Moving around',[['Explore','Drag to look around, pinch to zoom, double-tap to zoom in. Tap lamps, records, plants and cats.'],['Decorate','Add, Move, Turn, Paint and Remove. Small things sit on desks, tables and shelves.'],['Mouse','Left or right drag spins, the wheel zooms, middle drag pans.']]);
+    helpList('Keys',[['1–5','Tools'],['← →','Pick from the tray'],['↑ ↓','Switch tabs'],['R','Turn a piece'],['Delete','Remove it'],['Q / E','Turn the room'],['X','Explore or Decorate'],['G','Surprise room'],['M','Music'],['Ctrl+Z / U','Undo'],['Esc','Back']]);
     if (focusState) {
       [...(document.getElementById(focusState.panel)?.querySelectorAll('.toggle') || [])].find(b=>b.textContent===focusState.label)?.focus({preventScroll:true});
       body.scrollTop=focusState.top;

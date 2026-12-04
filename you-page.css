@@ -1,0 +1,62 @@
+/* You page (the You tab in the dock): a profile card, then settings as grouped lists
+   with a switch on the right of each row. Knobs first. */
+#menu-settings.you-page {
+  --you-radius: 22px;        /* roundness of each group card */
+  --you-row: 54px;           /* height of one row */
+  --you-switch-on: var(--accent);
+  padding-bottom: 120px;     /* room for the dock so the last row is never covered */
+}
+
+/* Profile card */
+#menu-settings.you-page .you-card { display: flex; align-items: center; gap: 14px; margin: 2px 0 22px; padding: 14px 16px; border-radius: var(--you-radius); background: var(--chip); }
+#menu-settings.you-page .you-avatar { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--accent); color: var(--panel-solid); font: 700 24px/1 Fredoka, var(--font); flex: none; }
+#menu-settings.you-page .you-who { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+#menu-settings.you-page .you-who b { color: var(--ink); font: 600 20px/1.1 Fredoka, var(--font); }
+#menu-settings.you-page .you-who small { color: var(--ink-dim); font: 700 13px/1.2 var(--font); }
+
+/* Groups: a quiet title, then one rounded card holding the rows */
+#menu-settings.you-page .settings-group { display: block; margin: 0 0 20px; }
+#menu-settings.you-page .settings-group-title { margin: 0 6px 8px; color: var(--ink-dim); font: 700 13px/1 var(--font); letter-spacing: 0; text-transform: none; }
+#menu-settings.you-page .settings-group .settings-toggle-grid { display: flex; flex-direction: column; gap: 0; margin: 0; overflow: hidden; border-radius: var(--you-radius); background: var(--chip); }
+#menu-settings.you-page .settings-group .settings-toggle-grid:empty { display: none; }
+
+/* One row */
+#menu-settings.you-page .settings-group .toggle.you-row { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: var(--you-row); margin: 0; padding: 0 16px; border: 0; border-radius: 0; background: transparent; color: var(--ink); box-shadow: none; text-align: left; cursor: pointer; }
+#menu-settings.you-page .settings-group .toggle.you-row.settings-action { grid-template-columns: 34px minmax(0, 1fr) auto auto; }
+#menu-settings.you-page .settings-group .toggle.you-row + .toggle.you-row { box-shadow: inset 0 1px 0 var(--line); }
+#menu-settings.you-page .settings-group .toggle.you-row:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+#menu-settings.you-page .settings-group .toggle.you-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+#menu-settings.you-page .toggle.you-row .toggle-icon { display: grid; place-items: center; width: 34px; height: 34px; margin: 0; padding: 0; border-radius: 11px; background: var(--panel-solid); font-size: 18px; line-height: 1; }
+#menu-settings.you-page .toggle.you-row .toggle-name { color: var(--ink); font: 700 15px/1.2 var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#menu-settings.you-page .toggle.you-row .toggle-copy small { display: none; }
+#menu-settings.you-page .toggle.you-row .you-value { color: var(--ink-dim); font: 700 13px/1 var(--font); white-space: nowrap; }
+#menu-settings.you-page .toggle.you-row .settings-action-go { color: var(--ink-dim); font: 600 22px/1 var(--font); }
+
+/* The switch: grey track when off, accent track with the knob on the right when on */
+#menu-settings.you-page .toggle.you-row .you-switch { position: relative; display: block; width: 46px; height: 28px; margin: 0; border-radius: 99px; background: color-mix(in srgb, var(--ink) 18%, transparent); transition: background .2s; }
+#menu-settings.you-page .toggle.you-row .you-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px #0000003a; transform: none; transition: transform .2s; }
+#menu-settings.you-page .toggle.you-row.on { background: transparent; color: var(--ink); }
+#menu-settings.you-page .toggle.you-row.on .toggle-name { color: var(--ink); }
+#menu-settings.you-page .toggle.you-row.on .you-switch { background: var(--you-switch-on); }
+#menu-settings.you-page .toggle.you-row.on .you-switch::after { transform: translateX(18px); }
+
+/* Segmented pickers (time of day, tool colours) */
+#menu-settings.you-page .settings-group .you-seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; gap: 4px; margin: 0 0 8px; padding: 4px; border-radius: var(--you-radius); background: var(--chip); }
+#menu-settings.you-page .settings-group .you-seg .chipbtn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 46px; margin: 0; padding: 4px 2px; border: 0; border-radius: 18px; background: transparent; color: var(--ink-dim); box-shadow: none; font: 700 13px/1 var(--font); }
+#menu-settings.you-page .settings-group .you-seg .chipbtn span { font-size: 18px; line-height: 1; }
+#menu-settings.you-page .settings-group .you-seg .chipbtn small { font: 700 11.5px/1 var(--font); }
+#menu-settings.you-page .settings-group .you-seg .chipbtn[aria-checked=true] { background: var(--panel-solid); color: var(--ink); box-shadow: 0 2px 8px #0000001f; }
+#menu-settings.you-page .settings-group .you-seg .chipbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* Help: one row that opens into short lists */
+#menu-settings.you-page .you-help { margin: 0; padding: 0; border-radius: var(--you-radius); background: var(--chip); color: var(--ink-dim); font: 600 13.5px/1.45 var(--font); }
+#menu-settings.you-page .you-help > summary { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 12px; min-height: var(--you-row); padding: 0 16px; color: var(--ink); font: 700 15px/1.2 var(--font); list-style: none; cursor: pointer; }
+#menu-settings.you-page .you-help > summary::-webkit-details-marker { display: none; }
+#menu-settings.you-page .you-help > summary::after { content: '›'; color: var(--ink-dim); font: 600 22px/1 var(--font); transition: transform .2s; }
+#menu-settings.you-page .you-help[open] > summary::after { transform: rotate(90deg); }
+#menu-settings.you-page .you-help h4 { margin: 10px 16px 6px; color: var(--ink); font: 800 13px/1 var(--font); }
+#menu-settings.you-page .you-help ul { margin: 0 0 12px; padding: 0 16px 0 34px; }
+#menu-settings.you-page .you-help li { margin: 0 0 6px; }
+#menu-settings.you-page .you-help li b { color: var(--ink); }
+#menu-settings.you-page .you-help > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--you-radius); }
+#menu-settings.you-page .you-help > summary .toggle-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: var(--panel-solid); font-size: 16px; line-height: 1; }

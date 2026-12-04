@@ -44,13 +44,19 @@ with sync_playwright() as p:
  # Any other sheet (a tool) covers the dock; closing returns focus to the dock.
  body.locator('#homeView [data-app=tea]').click();page.wait_for_timeout(400);assert body.get_attribute('data-hub') is None;assert dock.evaluate('e=>getComputedStyle(e).pointerEvents')=='none'
  page.keyboard.press('Escape');page.wait_for_timeout(400);assert page.evaluate('document.activeElement.classList.contains("dock-tab")')
- # You: Settings with time first and every switch as a tile.
+ # You: a profile card, time first, then grouped rows with a visible switch and no subtitles.
  page.click('#hub-tab-you');assert body.get_attribute('data-hub')=='settings';assert page.evaluate(cur)=='you'
+ assert body.locator('.hub-title').inner_text()=='You';assert body.locator('#menu-settings .you-card').is_visible()
  assert body.locator('.settings-group-title').first.inner_text().lower()=='time'
- assert body.locator('#menu-settings .toggle:not(.settings-action) small:visible, #menu-settings .toggle:not(.settings-action) i:visible').count()==0
+ assert body.locator('.settings-time [data-phase]').evaluate_all('es=>es.map(e=>e.dataset.phase)')==['auto','morning','day','evening','night']
+ assert body.locator('#menu-settings .toggle:not(.settings-action) small:visible').count()==0
+ assert body.locator('#menu-settings .toggle:not(.settings-action)').count()==body.locator('#menu-settings .toggle:not(.settings-action) .you-switch').count()>10
+ help=body.locator('#menu-settings .you-help');assert 'Help and shortcuts' in help.locator('summary').inner_text();assert not help.evaluate('e=>e.open')
  music=body.get_by_role('switch',name='Music',exact=False).first;was=music.get_attribute('aria-checked');music.click();assert body.get_by_role('switch',name='Music',exact=False).first.get_attribute('aria-checked')!=was
  body.locator('.settings-time [data-phase=evening]').click();assert page.evaluate('__lr.meta.phase')=='evening';assert not page.evaluate('__lr.meta.realtime')
  assert body.locator('.settings-time [data-phase=evening]').get_attribute('aria-checked')=='true'
+ assert body.locator('.settings-time [data-phase=auto]').get_attribute('aria-checked')=='false'
+ body.locator('.settings-time [data-phase=auto]').click();assert page.evaluate('__lr.meta.realtime');assert body.locator('.settings-time [data-phase=auto]').get_attribute('aria-checked')=='true'
  # Close, then the dock reopens the last Home tab you picked.
  page.keyboard.press('Escape');page.wait_for_timeout(400);assert page.evaluate(cur)=='';page.click('#hub-tab-lane');assert body.get_attribute('data-hub')=='lane'
  # No sideways scroll anywhere, day or night.
@@ -61,6 +67,6 @@ with sync_playwright() as p:
    for tab in ['today','lane','tools','you']:
     page.click('#hub-tab-'+tab);assert body.evaluate('e=>e.scrollWidth<=e.clientWidth'),(phase,width,tab);assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
  assert not errors,errors
- print('PASS home dock: top bar, dock tabs over Home, drawn street, grouped tools, settings tiles with time, focus return, no overflow',flush=True)
+ print('PASS home dock: top bar, dock tabs over Home, drawn street, grouped tools, You page with profile, time picker and switch rows, focus return, no overflow',flush=True)
  browser.close()
 server.shutdown()
