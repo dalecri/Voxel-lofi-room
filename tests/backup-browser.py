@@ -24,7 +24,7 @@ with sync_playwright() as p:
  d=dl.value;assert d.suggested_filename.startswith('lofi-rooms-backup-') and d.suggested_filename.endswith('.json')
  path=os.path.join(tmp,d.suggested_filename);d.save_as(path);data=json.load(open(path))
  assert data['format']=='lofi-rooms-backup' and 'lr.habits' in data['data'] and 'lr.googleCalendarToken' not in data['data'] and 'TOKEN' not in json.dumps(data)
- assert 'Backed up' in page.locator('#toasts').inner_text();assert 'Last backup today' in page.locator('#bBackup').inner_text()
+ assert 'Backed up' in page.locator('#toasts').inner_text();assert 'today' in page.locator('#bBackup .you-value').inner_text()
  # Change things after the backup, then restore.
  page.keyboard.press('Escape');page.evaluate('__lr.habits.add({name:"After backup"});localStorage.setItem("lr.zzNew",JSON.stringify(1))')
  settings()
@@ -38,6 +38,6 @@ with sync_playwright() as p:
  # A file that isn't a backup is turned away without touching anything.
  bad=os.path.join(tmp,'notes.json');open(bad,'w').write('{"hello":1}');settings()
  with page.expect_file_chooser() as fc:page.locator('#bRestore').click()
- fc.value.set_files(bad);page.wait_for_timeout(300);assert 'isn’t a Lofi Rooms backup' in page.locator('#toasts').inner_text();assert page.locator('.backup-restore').count()==0
+ fc.value.set_files(bad);page.locator('#toasts').get_by_text('isn’t a Lofi Rooms backup').wait_for();assert page.locator('.backup-restore').count()==0
  assert not errors,errors;print('PASS backup: one-file download without tokens, restore replaces newer changes and restarts, strangers refused')
  browser.close()

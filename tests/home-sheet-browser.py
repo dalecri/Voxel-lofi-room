@@ -26,16 +26,16 @@ with sync_playwright() as p:
  assert dock.locator('.dock-tab').evaluate_all('es=>es.map(e=>e.textContent)')==['Home','Lane','Tools','You'];assert page.evaluate(cur)==''
  # Today: shared header, lane card, pins, cozy moments; the dock marks the tab.
  page.click('#hub-tab-today');assert body.get_attribute('data-hub')=='today';assert page.evaluate(cur)=='today'
- assert body.locator('.hub-title').inner_text().endswith('afternoon');assert body.locator('.hub-tabs,.hub-settings,.menu-nav,.app-sheet-heading,.home-sheet-actions').count()==0
+ assert body.locator('.hub-title').inner_text()=='Home';assert body.locator('.hub-tabs,.hub-settings,.menu-nav,.app-sheet-heading,.home-sheet-actions').count()==0
  assert body.locator('.hub-pin').evaluate_all('es=>es.map(e=>e.dataset.pin)')==['todo','habits','mood','sound']
- assert ' of ' in body.locator('.hub-row small').inner_text()
+ assert ' of ' in body.locator('.hub-row-moments small').inner_text();assert body.locator('.hub-pin-icon').all_inner_texts()==['✅','🪴','😊','📻']
  # The dock stays tappable above Home, and its last row of content clears it.
  assert dock.is_visible() and dock.evaluate('e=>getComputedStyle(e).pointerEvents')!='none'
  # Tapping the tab that's showing leaves it.
  page.click('#hub-tab-today');assert body.get_attribute('data-hub')=='today'
  # Lane: one card for the day, the places drawn as a single four-across street.
  page.click('#hub-tab-lane');assert body.get_attribute('data-hub')=='lane';assert page.evaluate(cur)=='lane'
- assert body.locator('.hub-card .lane-walk').count()==1;assert body.locator('.lane-intro').is_hidden()
+ assert body.locator('.hub-title').inner_text()=='Lane';assert body.locator('.hub-card.lane-hero .lane-walk').count()==1;assert body.locator('.lane-intro').is_hidden()
  tops=body.locator('.lane-street .lane-front').evaluate_all('es=>es.map(e=>Math.round(e.getBoundingClientRect().top))');assert len(tops)==4 and len(set(tops))==1,tops
  # Tools: grouped shelves.
  page.click('#hub-tab-tools');assert page.evaluate('__lr.home.active');assert body.get_attribute('data-hub')=='tools';assert page.evaluate(cur)=='tools'

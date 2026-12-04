@@ -55,7 +55,7 @@ with sync_playwright() as p:
  street(12,weather='rain');assert piece('bed:0')['c']==4,'rain watered it'
  page.evaluate('__lr.interact(+Object.keys(__lr.laneVisit.actions).find(k=>__lr.laneVisit.actions[k]==="talk:puddle"))');sheet.get_by_text('supervising').wait_for();close()
  bal=page.evaluate('__lr.shop.balance');tap('bench');sheet.get_by_role('button',name='Coral').click();done()
- assert piece('bench')['c']==4 and page.evaluate('__lr.shop.balance')==bal-10,'paint costs exactly 10 Fireflies'
+ page.wait_for_function('b=>__lr.shop.balance===b-10',arg=bal);assert piece('bench')['c']==4 and page.evaluate('__lr.shop.balance')==bal-10,'paint costs exactly 10 Fireflies'
  tap('court');sheet.get_by_role('button',name='Stone lanterns').click();done()
 
  # Day 4: the sunflowers bloom; Juniper reads on the mended bench.
