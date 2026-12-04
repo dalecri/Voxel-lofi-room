@@ -3481,7 +3481,7 @@ function startLofiRooms() {
   }
   function mountHubNav(tab){
     const body=$('#sheetBody');body.dataset.hub=tab;store.set('lr.hubTab',tab);
-    hubHeader(body,{title:tab==='tools'?'Tools':hubTitle()});
+    hubHeader(body,{title:({tools:'Tools',lane:'Lane',today:'Home'})[tab]||hubTitle()});
     // Tools: the sort button sits in the header beside Close instead of floating on its own row.
     if(tab==='tools'){const sort=body.querySelector('.home-sort-wrap'),close=body.querySelector('.hub-head .sheet-close');if(sort&&close)close.before(sort);}
     if(tab==='lane')hubLane(body);
@@ -3496,28 +3496,46 @@ function startLofiRooms() {
   function hubLane(body){
     const lane=body.querySelector('.lane');if(!lane)return;
     const bits=[...lane.querySelectorAll(':scope > .lane-finds, :scope > .lane-todo, :scope > .lane-walk')];if(!bits.length)return;
-    const card=document.createElement('div');card.className='hub-card';bits[0].before(card);card.append(...bits);
+    const card=document.createElement('div');card.className='hub-card lane-hero';bits[0].before(card);card.append(...bits);
+    // Wind down and Friends' room cards: rows in one card under the street, like the You page.
+    const extras=[lane.querySelector(':scope > .lane-wind'),body.querySelector('#menu-lane > .chipbtn')].filter(Boolean);
+    if(extras.length){
+      const list=document.createElement('div');list.className='hub-list lane-more';
+      (lane.querySelector(':scope > .lane-street')||card).after(list);
+      for(const b of extras){
+        const text=b.textContent.trim(),m=text.match(/^(\p{Extended_Pictographic}\uFE0F?)\s*(.*)$/u);
+        b.className='hub-row'+(b.classList.contains('lane-wind')?' lane-wind':'');
+        b.replaceChildren();
+        const i=document.createElement('span');i.className='hub-row-icon';i.setAttribute('aria-hidden','true');i.textContent=m?m[1]:'🃏';
+        const t=document.createElement('span');t.className='hub-row-label';t.textContent=m?m[2]:text;
+        b.append(i,t);b.insertAdjacentHTML('beforeend',hubSvg('chev',18));list.appendChild(b);
+      }
+    }
   }
   // Today: what's going on (lane finds, cozy moments), four pinned tools, then the dashboard.
   const HUB_PINNED=[['todo','To-Do'],['habits','Habits'],['mood','Mood'],['sound','Radio']];
+  // Home tab extras under the house card: four pinned tools as tiles (same look as Tools),
+  // then a short list of what's going on: lane finds and cozy moments.
+  const HUB_PIN_ICONS={todo:'✅',habits:'🪴',mood:'😊',sound:'📻'};
+  function hubListRow(icon,label,value,onclick,cls=''){
+    const b=document.createElement('button');b.type='button';b.className='hub-row '+cls;
+    const i=document.createElement('span');i.className='hub-row-icon';i.setAttribute('aria-hidden','true');i.textContent=icon;
+    const t=document.createElement('span');t.className='hub-row-label';t.textContent=label;
+    const v=document.createElement('small');v.textContent=value||'';
+    b.append(i,t,v);b.insertAdjacentHTML('beforeend',hubSvg('chev',18));b.onclick=onclick;return b;
+  }
+  function hubGroupTitle(text){const h=document.createElement('h3');h.className='hub-group-title';h.textContent=text;return h;}
   function hubToday(panel){
     if(!panel)return;
     const wrap=document.createElement('div');wrap.className='hub-today';
-    const p=laneUI?.progress?.();
-    if(p&&p.total){
-      const card=document.createElement('div');card.className='hub-card';
-      const line=document.createElement('p');line.className='hub-card-line';
-      const left=p.total-p.found;line.innerHTML=hubSvg('sparkle',22);line.append(p.carrying?'A parcel to deliver':left?`${left} find${left===1?'':'s'} on the lane`:'All of today’s finds found');
-      const walk=document.createElement('button');walk.type='button';walk.className='hub-card-action';walk.textContent='Walk the lane';walk.onclick=()=>{closeSheets();visitLaneRoom('street');};
-      card.append(line,walk);wrap.appendChild(card);
-    }
     const pins=document.createElement('div');pins.className='hub-pins';pins.setAttribute('role','group');pins.setAttribute('aria-label','Pinned tools');
-    for(const [id,label] of HUB_PINNED){const b=document.createElement('button');b.type='button';b.className='hub-pin';b.dataset.pin=id;b.innerHTML=hubSvg(id,24);b.append(label);b.onclick=()=>launchTool({id});pins.appendChild(b);}
-    wrap.appendChild(pins);
-    const moments=document.createElement('button');moments.type='button';moments.className='hub-row';moments.innerHTML=hubSvg('sparkle');
-    const label=document.createElement('span');label.textContent='Cozy moments';const count=document.createElement('small');count.textContent=`${found.size} of ${MOMENTS.length}`;
-    moments.append(label,count);moments.insertAdjacentHTML('beforeend',hubSvg('chev',18));moments.onclick=()=>{closeSheets();openCozyMoments();};
-    wrap.appendChild(moments);
+    for(const [id,label] of HUB_PINNED){const b=document.createElement('button');b.type='button';b.className='hub-pin';b.dataset.pin=id;const ic=document.createElement('span');ic.className='hub-pin-icon';ic.setAttribute('aria-hidden','true');ic.textContent=HUB_PIN_ICONS[id]||'•';const name=document.createElement('b');name.textContent=label;b.append(ic,name);b.onclick=()=>launchTool({id});pins.appendChild(b);}
+    wrap.append(hubGroupTitle('Pinned'),pins);
+    const list=document.createElement('div');list.className='hub-list';
+    const p=laneUI?.progress?.();
+    if(p&&p.total){const left=p.total-p.found;list.appendChild(hubListRow('✨','Lane finds',p.carrying?'A parcel':left?`${left} left`:'All found',()=>{closeSheets();visitLaneRoom('street');},'hub-row-lane'));}
+    list.appendChild(hubListRow('🌟','Cozy moments',`${found.size} of ${MOMENTS.length}`,()=>{closeSheets();openCozyMoments();},'hub-row-moments'));
+    wrap.append(hubGroupTitle('Around'),list);
     const homeTab=panel.querySelector(':scope > .home-tab');
     if(homeTab)homeTab.after(wrap);else panel.prepend(wrap);
   }
