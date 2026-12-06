@@ -24,7 +24,7 @@
 <meta name="twitter:image" content="https://heycristobal.com/Voxel-lofi-room/assets/og-card.jpg" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;700;800&family=VT323&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;700;800&family=VT323&family=Plus+Jakarta+Sans:wght@500;600;700&family=Instrument+Serif:ital@0;1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
   :root {
     /* One motion language for every sheet, overlay and switch: same curve, two lengths. */
@@ -537,6 +537,8 @@
 <link rel="stylesheet" href="lane.css">
 <link rel="stylesheet" href="nav.css">
 <link rel="stylesheet" href="home-tab.css">
+<!-- UI refresh (design 3a, Dec 2026): one frosted material, serif titles, left rail on wide screens. Loaded last. -->
+<link rel="stylesheet" href="refresh.css">
 </head>
 <body class="exploring">
 <div id="bg"></div>
@@ -577,13 +579,13 @@
 <div id="tray" class="panel" hidden inert><input id="furnitureSearch" type="search" placeholder="Find furniture…" aria-label="Search furniture" autocomplete="off"><div class="tabs" id="tabs"></div><div class="row" id="row"></div><button class="tnav prev" id="trayPrev" aria-label="Scroll left" tabindex="-1">‹</button><button class="tnav next" id="trayNext" aria-label="Scroll right" tabindex="-1">›</button></div>
 
 <nav class="tools panel" hidden inert>
-  <button data-mode="explore" class="exit" aria-label="Done decorating"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12V6.5a1.5 1.5 0 0 1 3 0V11"/><path d="M11 10.5V5a1.5 1.5 0 0 1 3 0v5.5"/><path d="M14 10.5V6.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-.6a6 6 0 0 1-4.6-2.2L3.6 14.9a1.5 1.5 0 0 1 2.2-2L8 15V9.5"/></svg><span>Done</span></button>
-  <button data-tool="add" class="on"><svg viewBox="0 0 24 24"><path d="M4 11h16v6H4z" fill="#f07a5a"/><path d="M4 9h3v8H4zM17 9h3v8h-3z" fill="#d85a3a"/><path d="M6 6h12v5H6z" fill="#f49a7a"/><path d="M5 17h2v2H5zM17 17h2v2h-2z" fill="#6a4a3a"/></svg><span>Add</span></button>
-  <button data-tool="move"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18"/><path d="M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg><span>Move</span></button>
-  <button data-tool="turn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4h-4"/><rect x="9" y="9" width="6" height="6" rx="1" fill="currentColor" fill-opacity=".25"/></svg><span>Turn</span></button>
-  <button data-tool="paint"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="14" height="6" rx="2" fill="#7ac8e8"/><path d="M18 6h2v6h-8v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="10" y="15" width="4" height="6" rx="1.2" fill="currentColor"/></svg><span>Paint</span></button>
-  <button data-tool="pick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l4 4"/><path d="M12.5 7.5l4 4-7.6 7.6a2 2 0 0 1-1.1.55L4 20.5l.85-3.8a2 2 0 0 1 .55-1.1z"/><path d="M15 3.5a2.5 2.5 0 0 1 3.5 0l2 2a2.5 2.5 0 0 1 0 3.5L18.5 11 13 5.5z" fill="currentColor" fill-opacity=".3"/></svg><span>Pick</span></button>
-  <button data-tool="remove"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg><span>Remove</span></button>
+  <button data-mode="explore" class="exit" aria-label="Done decorating"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span>Done</span></button>
+  <button data-tool="add" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button>
+  <button data-tool="move"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg><span>Move</span></button>
+  <button data-tool="turn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M20 4v5h-5"/></svg><span>Turn</span></button>
+  <button data-tool="paint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="13" height="5" rx="1.5"/><path d="M17 6.5h2.5V11H11v3"/><rect x="9.5" y="14" width="3" height="6" rx="1"/></svg><span>Paint</span></button>
+  <button data-tool="pick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l4 4"/><path d="M12.5 7.5l4 4-7.6 7.6a2 2 0 0 1-1.1.55L4 20.5l.85-3.8a2 2 0 0 1 .55-1.1z"/><path d="M15 3.5a2.5 2.5 0 0 1 3.5 0l2 2a2.5 2.5 0 0 1 0 3.5L18.5 11 13 5.5z"/></svg><span>Pick</span></button>
+  <button data-tool="remove"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Remove</span></button>
 </nav>
 
 <nav class="explorebar panel dock" aria-label="Main">
@@ -601,17 +603,17 @@
 <div id="fade"></div>
 <div id="sheet" class="sheet" aria-hidden="true" inert><div class="body" id="sheetBody"></div></div>
 
-<div id="intro">
+<div id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle">
   <div class="card0">
-    <h1>Lofi Rooms</h1>
-    <p class="lede">Build tiny cozy voxel rooms, one piece at a time. Switch on the lamps, put a record on and let the cats wander.</p>
+    <div class="intro-head"><img src="assets/icon.png" alt="" width="56" height="56"><div><h1 id="introTitle">Lofi Rooms</h1><p class="lede">Build tiny cozy voxel rooms, one piece at a time.</p></div></div>
     <div class="tips">
-      <div><b>✋</b>Drag to look around. Tap things to use them.</div>
-      <div><b>✏️</b>Decorate to add, move, turn and paint.</div>
-      <div><b>🐈</b>Pet the cats. They like it.</div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v5h5"/><path d="M4.5 9A8 8 0 1 1 6 17"/></svg><b>Look around</b><span>Drag to orbit. Click lamps, records and windows.</span></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg><b>Decorate</b><span>Add, move, turn and paint every piece.</span></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg><b>Pet the cats</b><span>They like it.</span></div>
     </div>
     <p class="pick">Pick a room to start</p>
     <div id="introRooms"></div>
+    <div class="intro-foot"><button type="button" id="introEmpty">or start from an empty room</button><button type="button" id="introGo">Step inside</button></div>
   </div>
 </div>
 
@@ -621,14 +623,23 @@
   <p id="crateNow">Tap the record to play it</p>
   <div class="craterow"><button id="cratePrev" aria-label="Previous record">▲</button><button id="crateClose">Done</button><button id="crateNext" aria-label="Next record">▼</button></div>
 </div>
-<div id="photo">
-  <img id="photoImg" alt="Snapshot of your room">
-  <video id="photoVid" loop muted playsinline></video>
-  <p>Long-press the picture to save it, or</p>
-  <button id="photoShareLink" class="photo-invite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 12v7h14v-7"/></svg><span>Share with link</span></button>
-  <div class="row2"><a id="photoSave" download="lofi-room.png">Download</a><button id="photoFilm">Film a day</button><button id="photoClose">Back to room</button></div>
+<div id="photo" role="dialog" aria-label="Snapshot">
+  <figure class="polaroid">
+    <div class="polaroid-pic"><img id="photoImg" alt="Snapshot of your room"><video id="photoVid" loop muted playsinline></video></div>
+    <figcaption><span id="photoTitle">Lofi Rooms</span><small id="photoMeta"></small></figcaption>
+  </figure>
+  <p class="photo-hint">Long-press the picture to save it</p>
+  <div class="photo-bar">
+    <button id="photoClose" aria-label="Back to room"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Back</span></button>
+    <i class="photo-div" aria-hidden="true"></i>
+    <a id="photoSave" download="lofi-room.png" aria-label="Download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Download</span></a>
+    <button id="photoFilm" aria-label="Film a day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14"/></svg><span>Film a day</span></button>
+    <button id="photoShareLink" class="photo-invite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span>Share room link</span></button>
+  </div>
 </div>
-<div id="filming"><b id="filmPct">Getting the camera ready…</b><div class="filmtrack"><i id="filmBar"></i></div><button id="filmCancel">Cancel</button></div>
+<div id="filming" role="status"><i class="vf tl"></i><i class="vf tr"></i><i class="vf bl"></i><i class="vf br"></i>
+  <div class="film-pill"><span class="film-spin" aria-hidden="true"></span><b id="filmPct">Getting the camera ready…</b><div class="filmtrack"><i id="filmBar"></i></div><button id="filmCancel">Cancel</button></div>
+</div>
 <div id="flash"></div>
 <div id="dream">z z z</div>
 <div id="breathingHud" hidden aria-label="Breathing room">
@@ -725,5 +736,6 @@
 <script defer src="room-qr.js"></script>
 <script defer src="digest.js"></script>
 <script defer src="main.js"></script>
+<script defer src="refresh.js"></script>
 </body>
 </html>

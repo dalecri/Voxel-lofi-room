@@ -421,6 +421,9 @@
     const ppu = this.h / viewH;
     const lift = (this.hooks.lift && !this.capturing ? this.hooks.lift() : 0) / ppu;
     cam.top -= lift; cam.bottom -= lift;
+    // and slid sideways when a side panel covers part of the screen (wide layout)
+    const shift = (this.hooks.shift && !this.capturing ? this.hooks.shift() : 0) / ppu;
+    cam.left -= shift; cam.right -= shift;
     cam.updateProjectionMatrix();
     this.fx.uScale.value = this.glowFx.uScale.value = ppu * this.r.getPixelRatio();
     this.ppu = ppu;

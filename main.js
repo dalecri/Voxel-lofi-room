@@ -159,7 +159,7 @@ function startLofiRooms() {
   // Renderer
   const bg = $('#bg'), stars = $('#stars');
   const backdrop = LRBackdrop.mount({ canvas: $('#backdrop') });   // pixel hills behind the room (backdrop.js)
-  let liftNow = 40, backdropKey = '';
+  let liftNow = 40, shiftNow = 0, backdropKey = '';
   const view = new LRRender.Renderer($('#c'), {
     calmPerformance: meta.calmPerformance === true,
     catActivity(id, kind) { recordCat(room.get(id), kind); },
@@ -175,6 +175,7 @@ function startLofiRooms() {
       const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = top;
     },
     lift() { return liftNow; },
+    shift() { return shiftNow; },   // sideways nudge so the room clears a side panel (refresh.js)
   });
   const roomSnapshots=LRRoomViews.createSnapshots({store,hash:LRVillage.decorHash});
   let snapshotRoomId=null;
@@ -605,7 +606,7 @@ function startLofiRooms() {
     document.body.classList.toggle('unsaved', !b.hidden || !g.hidden);
     b.classList.toggle('new', !saved);
     b.setAttribute('aria-label', saved ? 'Save changes' : 'Save this room to your home');
-    $('#disc').textContent = !saved ? 'Not saved yet' : edited ? 'Saving changes…' : `✦ ${found.size} of ${MOMENTS.length} cozy moments`;
+    $('#disc').textContent = !saved ? 'Not saved yet' : edited ? 'Saving changes…' : `${found.size} of ${MOMENTS.length} cozy moments`;
   }
   function updateHeader() {
     $('#roomName').textContent = room.name;
@@ -3613,17 +3614,33 @@ function startLofiRooms() {
     if(sections.Settings.hidden)mountHubNav('today');else mountSettingsHeader();
   }
 
+  // Onboarding: four starter rooms; pick one, then Step inside (or start empty).
+  const INTRO_ROOMS = ['study', 'den', 'tearoom', 'alley'];
   function showIntro() {
     const intro = $('#intro');
     intro.classList.add('open');
     const cards = $('#introRooms'); cards.innerHTML = '';
-    cards.appendChild(presetCards(k => {
+    let pick = INTRO_ROOMS.find(k => PRESETS[k]) || 'random';
+    const start = k => {
       fillRoom(k);
       rooms = [];
       undo.length = 0; redo.length = 0; updateRedo(); store.set('lr.intro', true);
       commit(true); changed(); saveMeta(); updateHeader();
       intro.classList.remove('open'); Sound.init(); Sound.chime();
-    }));
+    };
+    for (const k of INTRO_ROOMS.filter(k => PRESETS[k])) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'intro-room' + (k === pick ? ' on' : '');
+      b.setAttribute('aria-pressed', String(k === pick));
+      b.innerHTML = `<span class="intro-art card ${k}"><span class="art"></span><img alt="" src="assets/presets/${k}.jpg" onerror="this.remove()"></span><b></b>`;
+      b.querySelector('b').textContent = PRESETS[k].name;
+      if (PRESETS[k].art) b.querySelector('.art').style.background = PRESETS[k].art;
+      b.onclick = () => { pick = k; cards.querySelectorAll('.intro-room').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); }); Sound.blip?.(); };
+      b.ondblclick = () => start(k);
+      cards.appendChild(b);
+    }
+    $('#introGo').onclick = () => start(pick);
+    $('#introEmpty').onclick = () => start(PRESETS.blank ? 'blank' : 'random');
+    setTimeout(() => $('#introGo').focus({ preventScroll: true }), 0);
   }
   if (!store.get('lr.intro', false)) showIntro();
 
@@ -3655,6 +3672,7 @@ function startLofiRooms() {
       if(typeof onPhoto==='function'){onPhoto(url);Sound.snap();return;}
       dashboard.addPhoto(url, `${room.name} · ${new Date().toLocaleDateString()}`);
       $('#photoImg').src = url;
+      photoCaption();
       const dl = $('#photoSave'); if (dl) dl.href = url;
       $('#photo').classList.remove('video'); $('#photo').classList.add('open');
       $('#flash').classList.remove('go'); void $('#flash').offsetWidth; $('#flash').classList.add('go');
@@ -3662,10 +3680,24 @@ function startLofiRooms() {
     };
     img.src = shot;
   };
+  // The polaroid's caption: room name, then date, time and the sky.
+  function photoCaption() {
+    const now = new Date(), sky = LRHomeTab.weatherText(meta);
+    $('#photoTitle').textContent = room.name;
+    $('#photoMeta').textContent = [now.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }), now.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }).toLowerCase(), sky.word.toLowerCase()].join(' · ');
+  }
   $('#photoClose').onclick = () => closePhoto();
   // Share: the top-bar chip, and the photo overlay's way to turn a snapshot into an invite.
   $('#bShare').onclick = () => shareSheet();
-  $('#photoShareLink').onclick = () => { closePhoto(); shareSheet(); };
+  $('#photoShareLink').onclick = async () => {
+    const b = $('#photoShareLink'), label = b.querySelector('span');
+    try {
+      const { url } = await shareUrl(await roomCode());
+      await navigator.clipboard.writeText(url);
+      label.textContent = 'Copied'; b.classList.add('done'); Sound.blip?.(); haptic(6);
+      clearTimeout(b.reset); b.reset = setTimeout(() => { label.textContent = 'Share room link'; b.classList.remove('done'); }, 1800);
+    } catch (e) { closePhoto(); shareSheet(); }   // no clipboard here: the full share sheet instead
+  };
   function closePhoto() {
     $('#photo').classList.remove('open', 'video');
     const v = $('#photoVid'); v.pause(); v.removeAttribute('src'); v.load();
@@ -3870,8 +3902,10 @@ function startLofiRooms() {
     const dt = Math.min(0.1, (now - last) / 1000); last = now; t += dt;
     updateRituals(); home.tick(now); todayUI.tick(now); hud.tick(meta); googleTasksUI.tick(now); atlas.tick();
     view.weatherIntensity=liveWeather.intensity;
-    const liftGoal = state.mode === 'edit' ? (innerWidth < 760 ? 84 : 60) : (innerWidth < 760 ? 24 : 16);
+    const RF = window.LRRefresh, liftGoal = RF && RF.wide() ? RF.lift() : state.mode === 'edit' ? (innerWidth < 760 ? 84 : 60) : (innerWidth < 760 ? 24 : 16);
     liftNow += (liftGoal - liftNow) * Math.min(1, dt * 6);
+    const shiftGoal = RF && RF.wide() ? RF.shift() : 0;
+    shiftNow += (shiftGoal - shiftNow) * Math.min(1, dt * 6);
     soundT += dt;
     if (soundT > 0.3) { Sound.soundscape(soundState(soundT)); soundT = 0; }
     clockT += dt;
@@ -3906,7 +3940,7 @@ function startLofiRooms() {
     view.reportActivity();
     activity.report('filming/photo', filming || $('#photo').classList.contains('open'));
     activity.report('pointer', activePointers.size > 0);
-    activity.report('room lift', Math.abs(liftGoal-liftNow) > .001);
+    activity.report('room lift', Math.abs(liftGoal-liftNow) > .001 || Math.abs(shiftGoal-shiftNow) > .001);
   }
 
   document.addEventListener('visibilitychange', () => { if (!document.hidden) liveWeather.refresh(); });
@@ -3985,7 +4019,13 @@ function startLofiRooms() {
   const whenIdle = fn => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 4000 }) : setTimeout(fn, 1500));
   setTimeout(() => whenIdle(() => { try { view.ensureThumbs(); companionPortrait('idle'); } catch (e) { /* the sheets still build these on demand */ } }), 800);
   liveWeather.refresh();
-  window.__lr = { windDown,get laneModel(){return laneModel;},openLane,openRadio,visitLaneRoom,returnFromLane,get laneVisit(){return laneVisit;},openNotebook,shareSheet,openSharedCode,roomCode,exportBackup,confirmRestore,restoreBackup,gameLibrary,handDrawn,habits,habitsUI,habitCheckIn,placeHabit,openCozyMoments,closeCozyMoments,press,friendCards,friendCardsUI,digest,digestUI,driftPaper,focusGarden,gardenUI,updateFocusGarden, barnaby, french: frenchUI, calendar, calendarModel, googleCalendar, atlas, atlasUI, activity, renderLoop, todayTasks, todayUI, liveWeather, cozy, home, files, dashboard, roomTools, roomToolsUI, letters, wardrobe, wardrobeSheet, widgets, widgetView, companion, rituals, updateRituals, startBreathing, stopBreathing, merchant, catJournal, tickWorld, shop, openShop, crownSheet, care, FILM, filmDay, openCrate, checkDrift, receiveNote, signSheet, get crateIndex() { return crateI; },  room, view, state, meta, Sound, setPhase, setMode, interact, changed, mischief, visit, roomCode, readCode, discover, dailyInfo, ensureDaily, get rooms() { return rooms; } };   // handy for poking at it from the console
+  // Everything the refreshed HUD (refresh.js) reads or calls.
+  const ui = { openPhoto, closePhoto, closeSheets, switchRoom, fadeTravel, leaveThen, newRoom, homeRoomList, renderTray, toast, toggleRadio, openCrate, shareSheet,
+    resolveShared, openSharedCode, friendCards, friendCardsUI, found, MOMENTS, CAT, CATS: LR.CATS, GROUPS, PRESETS, stationList, sleeves,
+    roomThumb: d => d.id === meta.current ? (captureRoomSnapshot(true) || (view.room === room && !view.capturing ? view.snapshot(240) : null)) : roomSnapshots.get(d.id, meta.phase)?.url,
+    isSaved: () => rooms.some(r => r.id === meta.current), undoCount: () => undo.length, redoCount: () => redo.length,
+    get filming() { return filming; }, get laneVisit() { return laneVisit; } };
+  window.__lr = { ui, windDown,get laneModel(){return laneModel;},openLane,openRadio,visitLaneRoom,returnFromLane,get laneVisit(){return laneVisit;},openNotebook,shareSheet,openSharedCode,roomCode,exportBackup,confirmRestore,restoreBackup,gameLibrary,handDrawn,habits,habitsUI,habitCheckIn,placeHabit,openCozyMoments,closeCozyMoments,press,friendCards,friendCardsUI,digest,digestUI,driftPaper,focusGarden,gardenUI,updateFocusGarden, barnaby, french: frenchUI, calendar, calendarModel, googleCalendar, atlas, atlasUI, activity, renderLoop, todayTasks, todayUI, liveWeather, cozy, home, files, dashboard, roomTools, roomToolsUI, letters, wardrobe, wardrobeSheet, widgets, widgetView, companion, rituals, updateRituals, startBreathing, stopBreathing, merchant, catJournal, tickWorld, shop, openShop, crownSheet, care, FILM, filmDay, openCrate, checkDrift, receiveNote, signSheet, get crateIndex() { return crateI; },  room, view, state, meta, Sound, setPhase, setMode, interact, changed, mischief, visit, roomCode, readCode, discover, dailyInfo, ensureDaily, get rooms() { return rooms; } };   // handy for poking at it from the console
 }
 
 // Module dependencies can finish after classic deferred scripts on a cold load.
