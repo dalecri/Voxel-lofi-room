@@ -168,3 +168,7 @@ body:has(#sheet.open #sheetBody[data-hub]) .dock #bEdit { visibility: visible; }
 body.rf-wide:not(.exploring) #tray #tabs { max-height: min(228px, 30vh); }
 /* a phone on its side: the pill sits in the empty corner beside the dock, clear of the weather */
 @media (max-height: 500px) { body:not(.rf-wide).exploring .rot { top: auto; bottom: calc(var(--sab) + 12px); transform: none; } }
+/* decorating on a phone: the pill stands clear of the tray, so none of it hides behind */
+@media (max-width: 699px) and (min-height: 501px) { body:not(.rf-wide):not(.exploring):not(.trayfolded) .rot { bottom: calc(var(--sab) + 298px); } }
+/* starter rooms with nothing in them */
+.rf-thumb.rf-preset:not(:has(img)) { background: none; border: 2px dashed var(--ink-off); }
