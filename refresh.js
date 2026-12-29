@@ -13,7 +13,6 @@
   const DOTS = 5;               // cozy-moment dots under the room name
   const SNAP_MS = 450;          // how long "Getting the camera ready…" shows before the snapshot
   const TICK_MS = 200;          // how often the HUD re-reads the room's state
-  const PRESET_PICS = ['study', 'den', 'tearoom', 'alley'];   // starter rooms with a picture in assets/presets/
 
   const mq = matchMedia(WIDE);
   const $ = s => document.querySelector(s);
@@ -213,8 +212,7 @@
       grid.appendChild(add);
     } else if (roomsTab === 'templates') {
       for (const [k, p] of Object.entries(ui.PRESETS)) {
-        const t = thumbBox(PRESET_PICS.includes(k) ? `assets/presets/${k}.jpg` : null, 'card ' + k);
-        const art = el('span', 'art'); if (p.art) art.style.background = p.art; t.prepend(art);
+        const t = thumbBox(ui.presetPic(k), 'rf-preset');
         grid.appendChild(roomCard({ thumb: t, name: p.name, meta: p.scene ? 'Scene' : 'Room', onClick: () => { closeRooms(); ui.leaveThen(() => ui.newRoom(k)); } }));
       }
     } else {

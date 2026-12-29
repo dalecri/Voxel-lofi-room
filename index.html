@@ -4,6 +4,13 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
 <link rel="icon" type="image/png" href="assets/icon.png">
+<!-- Added to a Home Screen it opens full screen, with its own icon -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lofi Rooms">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#d8a77e" />
 <title>Lofi Rooms</title>
 <!-- Link previews. Share links keep the room after the #, which never reaches a server,
@@ -539,6 +546,7 @@
 <link rel="stylesheet" href="home-tab.css">
 <!-- UI refresh (design 3a, Dec 2026): one frosted material, serif titles, left rail on wide screens. Loaded last. -->
 <link rel="stylesheet" href="refresh.css">
+<link rel="stylesheet" href="polish.css">
 </head>
 <body class="exploring">
 <div id="bg"></div>
@@ -605,16 +613,18 @@
 
 <div id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle">
   <div class="card0">
-    <div class="intro-head"><img src="assets/icon.png" alt="" width="56" height="56"><div><h1 id="introTitle">Lofi Rooms</h1><p class="lede">Build tiny cozy voxel rooms, one piece at a time.</p></div></div>
-    <div class="tips">
-      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v5h5"/><path d="M4.5 9A8 8 0 1 1 6 17"/></svg><b>Look around</b><span>Drag to orbit. Click lamps, records and windows.</span></div>
-      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg><b>Decorate</b><span>Add, move, turn and paint every piece.</span></div>
-      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg><b>Pet the cats</b><span>They like it.</span></div>
-    </div>
-    <p class="pick">Pick a room to start</p>
+    <div class="intro-head"><img src="assets/icon.png" alt="" width="56" height="56"><div><h1 id="introTitle">Lofi Rooms</h1><p class="lede">Pick a room to start.</p></div></div>
     <div id="introRooms"></div>
-    <div class="intro-foot"><button type="button" id="introEmpty">or start from an empty room</button><button type="button" id="introGo">Step inside</button></div>
+    <div class="intro-foot"><button type="button" id="introEmpty">Empty room</button><button type="button" id="introRestore" hidden>Bring my rooms</button><button type="button" id="introGo">Step inside</button></div>
   </div>
+</div>
+
+<!-- Shown only when the browser can't draw 3D -->
+<div id="no3d" role="alert" hidden>
+  <img src="about/pictures/places/study.webp" alt="A cozy voxel bedroom with a cat" width="440" height="440">
+  <h1>This browser can’t draw your room</h1>
+  <p>Lofi Rooms needs 3D graphics. Turn on graphics acceleration in this browser’s settings, or open it in another browser. Your saved rooms are safe.</p>
+  <button type="button">Try again</button>
 </div>
 
 <div id="crate" role="dialog" aria-label="Record crate">

@@ -53,6 +53,11 @@
     return [plural(s.pieces, 'piece'), catLine(s.cats), s.plants ? plural(s.plants, 'plant') : ''].filter(Boolean).join(' · ');
   }
 
+  // "2 rooms · 48 pieces · Neo & Cali"
+  function homeLine(t) {
+    return [plural(t.rooms, 'room'), plural(t.pieces, 'piece'), t.plants ? plural(t.plants, 'plant') : '', catLine(t.cats)].filter(Boolean).join(' · ');
+  }
+
   // The little readouts on the room: clock and date on one side, weather on the other.
   function clockText(now = new Date()) {
     return { time: now.toLocaleTimeString(undefined, CLOCK), date: now.toLocaleDateString(undefined, DATE) };
@@ -69,48 +74,36 @@
   // Browser part
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 
-  // The Home panel. opts: { rooms() -> list of saved rooms, current id, thumb(room) -> url,
-  // open(room), CAT, CATS, greeting }
+  // The Home panel: one line about your home, then every room as a picture and a way to start another.
+  // opts: { rooms() -> list of saved rooms, current id, thumb(room) -> url, open(room), create(), icon, CAT, CATS }
   function mount(host, opts) {
-    const { rooms, current, thumb, open, CAT, CATS, greeting } = opts;
-    const h = homeStats(rooms(), CAT, CATS);
+    const { rooms, current, thumb, open, create, icon, CAT, CATS } = opts;
+    const h = homeStats(rooms(), CAT, CATS), t = h.total;
     const wrap = el('div', 'home-tab');
+    wrap.appendChild(el('p', 'home-tab-line', homeLine(t)));
 
-    // Home card: greeting and the totals
-    const card = el('section', 'home-tab-card');
-    card.setAttribute('aria-label', 'Your home');
-    const hello = el('h3', 'home-tab-hello', greeting || 'Your home');
-    const stats = el('div', 'home-tab-stats');
-    for (const [n, label] of [[h.total.rooms, h.total.rooms === 1 ? 'room' : 'rooms'], [h.total.pieces, 'pieces'], [h.total.plants, h.total.plants === 1 ? 'plant' : 'plants'], [h.total.cats.length, h.total.cats.length === 1 ? 'cat' : 'cats']]) {
-      const s = el('div', 'home-tab-stat'); s.append(el('b', '', String(n)), el('small', '', label)); stats.appendChild(s);
-    }
-    card.append(hello, stats);
-    if (h.total.cats.length) card.appendChild(el('p', 'home-tab-cats', '🐾 ' + catLine(h.total.cats, Infinity)));
-    wrap.appendChild(card);
-
-    // One row per room, the one you're in marked "Here"
     const list = el('div', 'home-tab-rooms');
-    list.setAttribute('role', 'list');
-    list.setAttribute('aria-label', 'Rooms');
+    list.setAttribute('role', 'group');
+    list.setAttribute('aria-label', 'Your rooms');
     for (const r of h.rooms) {
       const here = r.id === current();
-      const row = el('button', 'home-tab-room' + (here ? ' is-here' : ''));
-      row.type = 'button'; row.setAttribute('role', 'listitem'); row.dataset.roomId = String(r.id);
+      const card = el('button', 'home-tab-room' + (here ? ' is-here' : ''));
+      card.type = 'button'; card.dataset.roomId = String(r.id);
       const pic = el('span', 'home-tab-thumb'); pic.setAttribute('aria-hidden', 'true');
       let url = null; try { url = thumb(r); } catch (e) { console.warn('home tab thumb', e); url = null; }
       if (url) { const img = el('img'); img.src = url; img.alt = ''; pic.appendChild(img); }
-      else pic.innerHTML = HOUSE_SVG;   // rooms you haven't visited yet have no picture
-      const copy = el('span', 'home-tab-room-copy');
-      const name = el('b', '', r.name || 'A room');
-      if (here) name.appendChild(el('span', 'home-tab-here', 'Here'));
-      const line = el('small', '', roomLine(r.stats));
-      copy.append(name, line);
-      const lamps = el('span', 'home-tab-lamps', r.stats.lights ? `💡 ${r.stats.lampsOn}/${r.stats.lights}` : '');
-      lamps.title = 'Lamps on';
-      row.append(pic, copy, lamps);
-      row.setAttribute('aria-label', `${r.name}${here ? ', you are here' : ''}. ${roomLine(r.stats)}`);
-      row.onclick = () => open(r);
-      list.appendChild(row);
+      else pic.innerHTML = HOUSE_SVG;
+      card.append(pic, el('b', '', r.name || 'A room'));
+      if (here) card.setAttribute('aria-current', 'true');
+      card.setAttribute('aria-label', `${r.name || 'A room'}${here ? ', you are here' : ''}. ${roomLine(r.stats)}`);
+      card.onclick = () => open(r);
+      list.appendChild(card);
+    }
+    if (create) {
+      const add = el('button', 'home-tab-room home-tab-new'); add.type = 'button';
+      const pic = el('span', 'home-tab-thumb'); pic.setAttribute('aria-hidden', 'true'); pic.innerHTML = icon || '+';
+      add.append(pic, el('b', '', 'New room')); add.onclick = create;
+      list.appendChild(add);
     }
     wrap.appendChild(list);
     host.appendChild(wrap);
@@ -136,6 +129,6 @@
     return { clock, weather, tick };
   }
 
-  const api = { roomStats, homeStats, catLine, roomLine, clockText, weatherText, mount, createHud };
+  const api = { roomStats, homeStats, catLine, roomLine, homeLine, clockText, weatherText, mount, createHud };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.LRHomeTab = api;
 })(typeof window !== 'undefined' ? window : globalThis);

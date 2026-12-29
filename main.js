@@ -6,6 +6,10 @@ function startLofiRooms() {
   const { HC, CAT, GROUPS, WALLS, FLOORS, WALL_COLORS, PRESETS, CATS, fp } = LR;
   const Sound = window.LofiSound;
   const $ = s => document.querySelector(s);
+  // The Add tray opens on everyday furniture; the themed worlds (Japanese, Castle, Caves…) come after.
+  const BASICS = ['furniture', 'lights', 'plants', 'decor', 'windows', 'wall', 'desks', 'kitchen', 'tech', 'home', 'pets', 'doors', 'cozy'];
+  LR.addGroup('cozy', 'Little things');   // jars, journals and the letterbox: these had no tab, only search
+  { const rank = g => { const i = BASICS.indexOf(g[0]); return i < 0 ? BASICS.length : i; }; GROUPS.sort((a, b) => rank(a) - rank(b)); }
   // While a backup is being restored the running app must not write over it.
   let restoring = false;
   const put = (k, v) => {
@@ -257,7 +261,7 @@ function startLofiRooms() {
   }
   // Clock and date up top, a little weather by the dock (home-tab.js).
   const hud=LRHomeTab.createHud(document.body);
-  const todayUI=LRToday.createView({model:todayTasks,context:()=>({meta,tea:roomTools.tea,focus:rituals.activeFocus,daily:dailyInfo(),streak:store.get('lr.dailyStreak',{}).n||0,letterDraft:!!letters.model.get()?.body,ideaCount:roomTools.homeState.ideas.length}),
+  const todayUI=LRToday.createView({model:todayTasks,context:()=>({meta,tea:roomTools.tea,focus:rituals.activeFocus,name:senderName(),daily:dailyInfo(),streak:store.get('lr.dailyStreak',{}).n||0,letterDraft:!!letters.model.get()?.body,ideaCount:roomTools.homeState.ideas.length}),
     saveWidgetOrder:order=>{const previous=meta.dashboardWidgetOrder;try{meta.dashboardWidgetOrder=order;saveMeta();if(JSON.stringify(store.get('lr.meta',{}).dashboardWidgetOrder)!==JSON.stringify(order))throw Error('Could not save this layout on your device.');}catch(e){meta.dashboardWidgetOrder=previous;throw e;}},
     completeMoment:()=>dailyCheck(dailyInfo().D.id),
     openRitual:id=>{closeSheets();if(id==='garden'){const active=rituals.activeFocus.find(f=>f.kind==='garden'&&f.active),bed=room.items.find(i=>i.t==='focusgarden');gardenUI.open(active?.id || bed?.id || null);}else if(id==='letter')letters.open();else if(id==='ideas')launchTool({id:'ideas'});},
@@ -372,11 +376,21 @@ function startLofiRooms() {
     if(view.reducedMotion||!$('#sheet').classList.contains('open'))return;
     $('#sheetBody').animate?.([{transform:'translateY(100%)'},{transform:'translateY(0)'}],{duration:350,easing:'cubic-bezier(.2,.9,.3,1)'});
   }
+  // Each tool is a little thing you could put in a room, standing on its shelf (LRLauncher.ART picks which).
+  function toolArt(p){
+    const a=LRLauncher.art(p,CAT),k='art:'+a.key;
+    if(!thumbs.has(k))thumbs.set(k,a.def?view.thumb({t:'mug',c:0,r:0,seed:7},a.def):view.thumb({t:a.id,c:a.variant,on:true,r:0,seed:7}));
+    return thumbs.get(k);
+  }
+  // Homes that were here before keep every tool on the shelves. A new visitor starts with the room ones and "More tools".
+  if(store.get('lr.tools',null)===null)store.set('lr.tools',store.get('lr.intro',false)?'all':'few');
+  const allTools=()=>store.get('lr.tools','all')==='all';
   const home = LRHome.createView({
     sheet:codeSheet,dismiss:closeSheets,
     apps:controlApps,
     previewKey:()=>JSON.stringify([meta.current,room.items.map(i=>[i.t,i.c])]),
     preview:p=>{const f=LRLauncher.furniture(p,room.items,CAT);return f?{...f,src:thumbOf(f.id,f.variant)}:null;},
+    art:p=>toolArt(p),allTools:()=>allTools(),showAll:on=>{store.set('lr.tools',on?'all':'few');},
 
     beforeOpen:()=>{clearControlReturn();frenchUI?.close();letters.close();closeSheets();closeCrate();closePhoto();exitCharacter(true);if(rituals.breath.active)stopBreathing();},
     onClose:()=>dockFocus(),
@@ -721,7 +735,8 @@ function startLofiRooms() {
       fold.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8l6 6 6-6"/><path d="M6 14l6 6 6-6" opacity=".45"/></svg>';
       fold.onclick = () => { state.fold = !state.fold; store.set('lr.trayFold', state.fold); renderTray(); Sound.blip(); };
       tabs.appendChild(fold);
-      GROUPS.forEach(([k, label]) => tab(label, state.group === k, () => { addQuery='';addSearch.value='';state.addFilter=null; state.group = k; if (state.fold) { state.fold = false; store.set('lr.trayFold', false); } }, k));
+      let worlds = false;
+      GROUPS.forEach(([k, label], i) => { if (!worlds && i > 1 && !BASICS.includes(k)) { worlds = true; const line = document.createElement('span'); line.className = 'tab-worlds'; line.textContent = 'Worlds'; tabs.appendChild(line); } tab(label, state.group === k, () => { addQuery='';addSearch.value='';state.addFilter=null; state.group = k; if (state.fold) { state.fold = false; store.set('lr.trayFold', false); } }, k); });
       if (railQueue.length && !railTimer) railTimer = setTimeout(pumpRail, 60);
       const here = tabs.querySelector('.tab.on'); if (here) here.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       if (folded) { updateTrayArrows(); return; }
@@ -951,7 +966,7 @@ function startLofiRooms() {
     }
     view.setHover(0);
   }
-  $('#bEdit').onclick = () => { state.addFilter=null; setMode('edit'); Sound.init(); };
+  $('#bEdit').onclick = () => { if (sheet.classList.contains('open')) closeSheets(); state.addFilter=null; setMode('edit'); Sound.init(); };
   if (FINE) {
     const hints = { add: 'Add (1)', move: 'Move (2)', turn: 'Turn (3, or R over a piece)', paint: 'Paint (4)', remove: 'Remove (5, or Delete over a piece)', pick: 'Pick (6, or I over a piece)' };
     document.querySelectorAll('.tools [data-tool]').forEach(b => { b.title = hints[b.dataset.tool]; });
@@ -1603,6 +1618,7 @@ function startLofiRooms() {
     const futureDetails=$('.future-mail-details[open]');
     if(e.key==='Escape'&&futureDetails){e.preventDefault();futureDetails.open=false;futureDetails.querySelector('summary').focus();e.stopImmediatePropagation();return;}
     if(e.key==='Escape'&&$('#sheetBody .mood-panel:not([hidden])'))return;
+    if(e.target.matches?.('.hub-name')&&['Enter','Escape'].includes(e.key))return;   // naming yourself on Home: Enter keeps it, Escape doesn't
     if(e.target.closest?.('.home-sort-menu'))return;   // the Sort tools menu owns its Escape/arrow keys
     if(e.target.matches('.compact-date input[type=date]')&&['Enter',' '].includes(e.key))return;
     if(e.target.matches('.today-feature-toggle')&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
@@ -2404,6 +2420,34 @@ function startLofiRooms() {
       if (!/cancel/i.test(String(err && err.message))) toast('<span>Couldn’t make the backup. Try again.</span>', 2400, true);
     }
   }
+  // ---------------------------------------------------------------
+  // Keeping rooms safe on an iPad or iPhone. Safari clears a site's saved things after about a week
+  // without a visit; the same app opened from the Home Screen keeps its own, for good.
+  const onNative = () => !!window.Capacitor?.isNativePlatform?.();
+  const onHomeScreen = () => navigator.standalone === true;
+  const onApple = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const deviceName = () => /iPhone|iPod/.test(navigator.userAgent) ? 'iPhone' : 'iPad';
+  const wantsKeeping = () => onApple() && !onHomeScreen() && !onNative() && window.top === window && !!store.get('lr.intro', false) && !store.get('lr.keepHome', false);
+  // Other browsers: ask them quietly not to tidy the rooms away. Firefox would pop a question, so it's left alone.
+  if (!onNative() && !/Firefox/.test(navigator.userAgent)) try { navigator.storage?.persist?.().catch(() => {}); } catch (e) { /* not supported */ }
+  function keepRoomsCard() {
+    if (!wantsKeeping()) return null;
+    const card = document.createElement('section'); card.className = 'keep-card';
+    card.innerHTML = `<h3>Keep your rooms on this ${deviceName()}</h3><p>Safari can clear them after a week away. On your Home Screen, they stay.</p><div><button type="button" class="keep-go">Show me how</button><button type="button" class="keep-no">Not now</button></div>`;
+    card.querySelector('.keep-go').onclick = keepSheet;
+    card.querySelector('.keep-no').onclick = () => { store.set('lr.keepHome', true); card.remove(); };
+    return card;
+  }
+  function keepSheet() {
+    codeSheet('Keep your rooms', '', h => {
+      const list = h('ol', 'keep-steps');
+      const step = (title, text, button, fn) => { const li = document.createElement('li'), b = document.createElement('b'), p = document.createElement('p'); b.textContent = title; p.textContent = text; li.append(b, p); if (button) { const go = document.createElement('button'); go.type = 'button'; go.className = 'keep-go'; go.textContent = button; go.onclick = fn; li.appendChild(go); } list.appendChild(li); };
+      step('Save a copy of your rooms', 'It goes to your Files. You’ll need it in step 3.', 'Save a copy', exportBackup);
+      step('Add Lofi Rooms to your Home Screen', 'In Safari, tap Share, then Add to Home Screen.');
+      step('Open it from there', 'Tap Bring my rooms and pick the copy you saved.');
+      const done = h('button', 'chipbtn keep-done'); done.type = 'button'; done.textContent = 'All done'; done.onclick = () => { store.set('lr.keepHome', true); closeSheets(); };
+    });
+  }
   function pickBackup() {
     const input = document.createElement('input'); input.type = 'file'; input.accept = '.json,application/json'; input.hidden = true;
     input.onchange = async () => {
@@ -2411,6 +2455,7 @@ function startLofiRooms() {
       let parsed;
       try { if (file.size > 20e6) throw Error('That file is too big to be a Lofi Rooms backup.'); parsed = LRBackup.parse(await file.text()); }
       catch (err) { toast(`<span>${esc(err.message)}</span>`, 3000, true); return; }
+      $('#intro').classList.remove('open');
       confirmRestore(parsed);
     };
     document.body.appendChild(input); input.click();
@@ -2420,10 +2465,10 @@ function startLofiRooms() {
       const box = h('div', 'backup-restore');
       const when = parsed.createdAt ? new Date(parsed.createdAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'an unknown date';
       const p = document.createElement('p'); p.className = 'backup-summary'; p.textContent = `From ${when} · ${parsed.rooms} room${parsed.rooms === 1 ? '' : 's'} · ${parsed.count} saved items`; box.appendChild(p);
-      const warn = document.createElement('p'); warn.className = 'backup-warn'; warn.textContent = 'This replaces everything on this phone with the backup. Anything made since then will be gone. The app restarts when it’s done.'; box.appendChild(warn);
+      const warn = document.createElement('p'); warn.className = 'backup-warn'; warn.textContent = 'This replaces everything on this device with the backup. Anything made since then will be gone. The app restarts when it’s done.'; box.appendChild(warn);
       const row = document.createElement('div'); row.className = 'backup-actions'; box.appendChild(row);
       const go = document.createElement('button'); go.type = 'button'; go.className = 'backup-go'; go.textContent = 'Restore and restart';
-      const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'backup-cancel'; cancel.textContent = 'Cancel'; cancel.onclick = closeSheets;
+      const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'backup-cancel'; cancel.textContent = 'Cancel'; cancel.onclick = () => { closeSheets(); if (!store.get('lr.intro', false)) showIntro(); };
       go.onclick = () => restoreBackup(parsed, go); row.append(cancel, go);
     });
   }
@@ -2513,6 +2558,9 @@ function startLofiRooms() {
 
   // Templates grouped into native disclosures. New-room lists start collapsed;
   // first-run onboarding keeps both groups open for exploration.
+  // Every starter room has a picture of itself, lit for the night (the same ones the page about the app uses).
+  const NO_PICTURE = ['blank', 'plot'];
+  const presetPic = k => NO_PICTURE.includes(k) ? null : `about/pictures/places/${k}.webp`;
   function presetCards(onPick, collapsed = false) {
     const wrap = document.createElement('div'); wrap.className = 'preset-groups';
     let grid;
@@ -2523,15 +2571,16 @@ function startLofiRooms() {
     };
     const card = (k, p) => {
       const b = document.createElement('button'); b.className = 'card ' + k;
-      b.innerHTML = `<div class="art">${p.scene ? '<em class="tag">Scene</em>' : ''}</div><b>${p.name}</b><span>${p.blurb}</span>`;
-      if (p.art) b.querySelector('.art').style.background = p.art;   // packs give their own card colours
+      b.innerHTML = `<div class="art"></div><b>${p.name}</b>`; b.title = p.blurb || '';
+      const pic = presetPic(k);
+      if (pic) { const img = document.createElement('img'); img.alt = ''; img.loading = 'lazy'; img.src = pic; img.onerror = () => { img.remove(); if (p.art) b.querySelector('.art').style.background = p.art; }; b.classList.add('has-pic'); b.querySelector('.art').appendChild(img); }
       b.onclick = () => onPick(k);
       grid.appendChild(b);
     };
     const all = Object.entries(PRESETS);
     head('Rooms');
     const rb = document.createElement('button'); rb.className = 'card random';
-    rb.innerHTML = `<div class="art">🎲</div><b>Surprise me</b><span>A brand-new random room every time.</span>`;
+    rb.innerHTML = `<div class="art">${hubSvg('dice', 34)}</div><b>Surprise me</b>`;
     rb.onclick = () => onPick('random');
     grid.appendChild(rb);
     all.filter(([, p]) => !p.scene).forEach(([k, p]) => card(k, p));
@@ -3281,12 +3330,12 @@ function startLofiRooms() {
     return rooms.slice().sort((a,b)=>a.id-b.id).map(r=>({...r,...((r.id===meta.current?room.serialize():store.get('lr.room.'+r.id,null)) || {items:[]}),id:r.id,name:r.id===meta.current?room.name:r.name}));
   }
   function roomVillage(parent) {
-    const newFlow=()=>{const sec=[...$('#sheetBody').querySelectorAll('h2')].find(e=>/Start a new room/.test(e.textContent));if(sec){sec.scrollIntoView({behavior:view.reducedMotion?'auto':'smooth',block:'start'});sec.classList.remove('flash');void sec.offsetWidth;sec.classList.add('flash');}Sound.blip();};
+    const newFlow=()=>{Sound.blip();newRoomSheet();};
     villageView=LRRoomViews.mount({parent,store,CAT,current:()=>meta.current,phase:()=>meta.phase,
       rooms:()=>{
         const list=rooms.slice().sort((a,b)=>a.id-b.id).map(r=>({...r,...((r.id===meta.current?room.serialize():store.get('lr.room.'+r.id,null)) || {items:[]}),id:r.id,name:r.id===meta.current?room.name:r.name}));
         return list;
-      },thumb:d=>d.id===meta.current?captureRoomSnapshot(true):roomSnapshots.get(d.id,meta.phase)?.url,travel:r=>{closeSheets();if(r.id!==meta.current)fadeTravel(()=>switchRoom(r.id));},
+      },thumb:d=>d.id===meta.current?captureRoomSnapshot(true):roomSnapshots.get(d.id,meta.phase)?.url||view.roomThumb(d),travel:r=>{closeSheets();if(r.id!==meta.current)fadeTravel(()=>switchRoom(r.id));},
       save:()=>{commit();openLane();},remove:deleteRoom,newRoom:newFlow,
       bedroom:()=>store.get('lr.mainBedroom',null),setBedroom:r=>{
         const selected=store.get('lr.mainBedroom',null)===r.id;
@@ -3372,9 +3421,10 @@ function startLofiRooms() {
       });
     }
     if (meta.visit && meta.visit.id === meta.current) { const gs = h('div', 'rowbtns'); gs.innerHTML = '<button class="chipbtn primary" id="bSignBook">✍ Sign this room’s guest book</button>'; gs.querySelector('#bSignBook').onclick = () => signSheet(); }
-    h('h2', '', 'Start a new room');
-    h('p', 'muted', 'New rooms start unsaved, so you can play around. Tap Save to keep one.');
-    target.appendChild(presetCards(k => { closeSheets(); leaveThen(() => newRoom(k)); }, true));
+  }
+  // New room: every starter room as a picture, or an empty one.
+  function newRoomSheet() {
+    codeSheet('New room','',h=>{h('div','new-room').appendChild(presetCards(k=>{closeSheets();leaveThen(()=>newRoom(k));}));});
   }
   function openRadio() {
     codeSheet('Lofi radio','',h=>{const host=h('div');host.id='menu-sound';mountRadio(host);});
@@ -3450,11 +3500,28 @@ function startLofiRooms() {
     sound:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
     sparkle:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>',
     walk:'<circle cx="13" cy="4" r="1.6"/><path d="M10 22l2-7 3 3v4M8 12l2-4 4 1 2 4M12 15l-2-7"/>',
-    chev:'<path d="m9 18 6-6-6-6"/>'
+    chev:'<path d="m9 18 6-6-6-6"/>',
+    plus:'<path d="M12 5v14M5 12h14"/>',
+    pencil:'<path d="M4 20l4-1 11-11-3-3L5 16z"/>',
+    dice:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9h.01M15 15h.01M15 9h.01M9 15h.01"/>'
   };
   const hubSvg=(name,size=20)=>`<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${HUB_ICON[name]}</svg>`;
   const hubButton=(cls,label,icon,fn)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.setAttribute('aria-label',label);b.title=label;b.innerHTML=hubSvg(icon);b.onclick=fn;return b;};
-  function hubTitle(){return new Date().toLocaleDateString(undefined,{weekday:'long'})+' '+(LRHome.PHASES[meta.phase]||'').toLowerCase();}
+  const hello=()=>LRToday.daypart(meta.phase).greeting+(senderName()?', '+senderName():'');
+  function hubTitle(tab){return tab==='lane'?'The Lane':tab==='tools'?'Tools':hello();}
+  // Home greets you by name once you've given one. Tap the greeting to add or change it.
+  function editHello(h2){
+    const input=document.createElement('input');input.type='text';input.maxLength=20;input.className='hub-name';input.placeholder='Your name';input.setAttribute('aria-label','Your name');input.autocomplete='given-name';input.value=senderName();
+    let done=false;
+    const finish=keep=>{if(done)return;done=true;if(keep)store.set('lr.guestName',cleanName(input.value));input.replaceWith(h2);paintHello(h2);h2.querySelector('button').focus({preventScroll:true});};
+    input.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();finish(true);}else if(e.key==='Escape'){e.preventDefault();finish(false);}};
+    input.onblur=()=>finish(true);
+    h2.replaceWith(input);input.focus();input.select();
+  }
+  function paintHello(h2){
+    const b=document.createElement('button');b.type='button';b.className='hub-hello';b.setAttribute('aria-label',hello()+(senderName()?'. Change your name':'. Add your name'));
+    const text=document.createElement('span');text.textContent=hello();b.append(text);b.insertAdjacentHTML('beforeend',hubSvg('pencil',16));b.onclick=()=>editHello(h2);h2.replaceChildren(b);
+  }
   const hubShowing=()=>sheet.classList.contains('open')&&!!$('#sheetBody').dataset.hub;
   // Which dock tab the open sheet belongs to (Settings shows under You), or '' with the room in view.
   const dockTab=()=>{const h=$('#sheetBody').dataset.hub||'';return h==='settings'?'you':h;};
@@ -3482,7 +3549,8 @@ function startLofiRooms() {
   }
   function mountHubNav(tab){
     const body=$('#sheetBody');body.dataset.hub=tab;store.set('lr.hubTab',tab);
-    hubHeader(body,{title:hubTitle()});
+    hubHeader(body,{title:hubTitle(tab)});
+    if(tab==='today')paintHello(body.querySelector('.hub-title'));
     if(tab==='lane')hubLane(body);
     if(tab==='today')hubToday(body.querySelector('#menu-today'));
     updateDock();
@@ -3496,27 +3564,29 @@ function startLofiRooms() {
     const lane=body.querySelector('.lane');if(!lane)return;
     const bits=[...lane.querySelectorAll(':scope > .lane-finds, :scope > .lane-todo, :scope > .lane-walk')];if(!bits.length)return;
     const card=document.createElement('div');card.className='hub-card';bits[0].before(card);card.append(...bits);
+    const street=lane.querySelector(':scope > .lane-street');if(street)card.before(street);   // the street is the picture, so it leads
   }
   // Today: what's going on (lane finds, cozy moments), four pinned tools, then the dashboard.
-  const HUB_PINNED=[['todo','To-Do'],['habits','Habits'],['mood','Mood'],['sound','Radio']];
+  // Four things within reach on Home. New visitors get the room ones; a home with every tool keeps the daily four.
+  const HUB_PINNED={all:[['todo','To-Do'],['habits','Habits'],['mood','Mood'],['sound','Radio']],few:[['sound','Radio'],['camera','Camera'],['wardrobe','Wardrobe'],['tea','Tea']]};
   function hubToday(panel){
     if(!panel)return;
     const wrap=document.createElement('div');wrap.className='hub-today';
     const p=laneUI?.progress?.();
     if(p&&p.total){
-      const card=document.createElement('div');card.className='hub-card';
-      const line=document.createElement('p');line.className='hub-card-line';
-      const left=p.total-p.found;line.innerHTML=hubSvg('sparkle',22);line.append(p.carrying?'A parcel to deliver':left?`${left} find${left===1?'':'s'} on the lane`:'All of today’s finds found');
-      const walk=document.createElement('button');walk.type='button';walk.className='hub-card-action';walk.textContent='Walk the lane';walk.onclick=()=>{closeSheets();visitLaneRoom('street');};
-      card.append(line,walk);wrap.appendChild(card);
+      const walk=document.createElement('button');walk.type='button';walk.className='hub-row hub-row-lane';walk.innerHTML=hubSvg('walk');
+      const label=document.createElement('span');label.textContent='Walk the lane';const count=document.createElement('small'),left=p.total-p.found;count.textContent=p.carrying?'A parcel to deliver':left?`${left} to find`:'All found';
+      walk.append(label,count);walk.insertAdjacentHTML('beforeend',hubSvg('chev',18));walk.onclick=()=>{closeSheets();visitLaneRoom('street');};
+      wrap.appendChild(walk);
     }
     const pins=document.createElement('div');pins.className='hub-pins';pins.setAttribute('role','group');pins.setAttribute('aria-label','Pinned tools');
-    for(const [id,label] of HUB_PINNED){const b=document.createElement('button');b.type='button';b.className='hub-pin';b.dataset.pin=id;b.innerHTML=hubSvg(id,24);b.append(label);b.onclick=()=>launchTool({id});pins.appendChild(b);}
-    wrap.appendChild(pins);
+    for(const [id,label] of HUB_PINNED[allTools()?'all':'few']){const b=document.createElement('button');b.type='button';b.className='hub-pin';b.dataset.pin=id;const img=document.createElement('img');img.alt='';img.src=toolArt({id});b.append(img,label);b.onclick=()=>launchTool({id});pins.appendChild(b);}
     const moments=document.createElement('button');moments.type='button';moments.className='hub-row';moments.innerHTML=hubSvg('sparkle');
     const label=document.createElement('span');label.textContent='Cozy moments';const count=document.createElement('small');count.textContent=`${found.size} of ${MOMENTS.length}`;
     moments.append(label,count);moments.insertAdjacentHTML('beforeend',hubSvg('chev',18));moments.onclick=()=>{closeSheets();openCozyMoments();};
     wrap.appendChild(moments);
+    wrap.appendChild(pins);
+    const keep=keepRoomsCard();if(keep)wrap.prepend(keep);
     const homeTab=panel.querySelector(':scope > .home-tab');
     if(homeTab)homeTab.after(wrap);else panel.prepend(wrap);
   }
@@ -3540,8 +3610,9 @@ function startLofiRooms() {
     // Home tab: your home and its rooms at a glance (it replaced the old Today page with
     // its French word and task list; the To-Do list still lives in Tools).
     LRHomeTab.mount(target,{rooms:homeRoomList,current:()=>meta.current,CAT,CATS:LR.CATS,
-      greeting:LRToday.daypart(meta.phase).greeting+', Cris',
-      thumb:d=>d.id===meta.current?(captureRoomSnapshot(true)||(view.room===room&&!view.capturing?view.snapshot(240):null)):roomSnapshots.get(d.id,meta.phase)?.url,
+      greeting:LRToday.daypart(meta.phase).greeting,
+      thumb:d=>d.id===meta.current?(captureRoomSnapshot(true)||(view.room===room&&!view.capturing?view.snapshot(240):null)):roomSnapshots.get(d.id,meta.phase)?.url||view.roomThumb(d),
+      create:()=>newRoomSheet(),icon:hubSvg('plus',26),
       open:r=>{closeSheets();if(r.id!==meta.current)fadeTravel(()=>switchRoom(r.id));}});
     const settingsNotes=[];
     // Settings rows: an icon and a short line under each name.
@@ -3602,7 +3673,7 @@ function startLofiRooms() {
     const action=(icon,name,desc,fn)=>{const b=h('button','toggle settings-action',`<span class="toggle-icon" aria-hidden="true">${icon}</span><span class="toggle-copy"><span class="toggle-name">${name}</span><small></small></span><span class="settings-action-go" aria-hidden="true">›</span>`);b.type='button';b.querySelector('small').textContent=desc;b.onclick=fn;return b;};
     const lastBackup=store.get(LRBackup.LAST,null);
     action('💾','Back up my home',lastBackup?`Last backup ${backupAge(lastBackup)} · saves one file you keep`:'Save your rooms, notes and everything else to one file you keep',exportBackup).id='bBackup';
-    action('📥','Restore from a backup','Bring a backup file back onto this phone',pickBackup).id='bRestore';
+    action('📥','Restore from a backup','Bring a backup file back onto this device',pickBackup).id='bRestore';
     target=settingsPanel;
     const settingsHelp=h('details','settings-help'),helpTitle=document.createElement('summary');helpTitle.textContent='About these settings';settingsHelp.appendChild(helpTitle);
     for(const [name,description] of settingsNotes){const p=document.createElement('p'),b=document.createElement('b');b.textContent=name+': ';p.append(b,document.createTextNode(description));settingsHelp.appendChild(p);}
@@ -3615,7 +3686,7 @@ function startLofiRooms() {
   }
 
   // Onboarding: four starter rooms; pick one, then Step inside (or start empty).
-  const INTRO_ROOMS = ['study', 'den', 'tearoom', 'alley'];
+  const INTRO_ROOMS = ['study', 'mxcasa', 'tearoom', 'libold', 'neocity', 'zengarden'];   // the first ones shown; the rest follow
   function showIntro() {
     const intro = $('#intro');
     intro.classList.add('open');
@@ -3628,18 +3699,19 @@ function startLofiRooms() {
       commit(true); changed(); saveMeta(); updateHeader();
       intro.classList.remove('open'); Sound.init(); Sound.chime();
     };
-    for (const k of INTRO_ROOMS.filter(k => PRESETS[k])) {
+    for (const k of [...INTRO_ROOMS, ...Object.keys(PRESETS).filter(k => !INTRO_ROOMS.includes(k) && presetPic(k))].filter(k => PRESETS[k])) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'intro-room' + (k === pick ? ' on' : '');
       b.setAttribute('aria-pressed', String(k === pick));
-      b.innerHTML = `<span class="intro-art card ${k}"><span class="art"></span><img alt="" src="assets/presets/${k}.jpg" onerror="this.remove()"></span><b></b>`;
+      b.innerHTML = `<span class="intro-art"><img alt="" loading="lazy" src="${presetPic(k)}" onerror="this.remove()"></span><b></b>`;
       b.querySelector('b').textContent = PRESETS[k].name;
-      if (PRESETS[k].art) b.querySelector('.art').style.background = PRESETS[k].art;
       b.onclick = () => { pick = k; cards.querySelectorAll('.intro-room').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); }); Sound.blip?.(); };
       b.ondblclick = () => start(k);
       cards.appendChild(b);
     }
     $('#introGo').onclick = () => start(pick);
     $('#introEmpty').onclick = () => start(PRESETS.blank ? 'blank' : 'random');
+    $('#introRestore').hidden = !onHomeScreen();   // just added to the Home Screen: your rooms are still over in Safari
+    $('#introRestore').onclick = pickBackup;
     setTimeout(() => $('#introGo').focus({ preventScroll: true }), 0);
   }
   if (!store.get('lr.intro', false)) showIntro();
@@ -4021,7 +4093,7 @@ function startLofiRooms() {
   liveWeather.refresh();
   // Everything the refreshed HUD (refresh.js) reads or calls.
   const ui = { openPhoto, closePhoto, closeSheets, switchRoom, fadeTravel, leaveThen, newRoom, homeRoomList, renderTray, toast, toggleRadio, openCrate, shareSheet,
-    resolveShared, openSharedCode, friendCards, friendCardsUI, found, MOMENTS, CAT, CATS: LR.CATS, GROUPS, PRESETS, stationList, sleeves,
+    resolveShared, openSharedCode, friendCards, friendCardsUI, presetPic, found, MOMENTS, CAT, CATS: LR.CATS, GROUPS, PRESETS, stationList, sleeves,
     roomThumb: d => d.id === meta.current ? (captureRoomSnapshot(true) || (view.room === room && !view.capturing ? view.snapshot(240) : null)) : roomSnapshots.get(d.id, meta.phase)?.url,
     isSaved: () => rooms.some(r => r.id === meta.current), undoCount: () => undo.length, redoCount: () => redo.length,
     get filming() { return filming; }, get laneVisit() { return laneVisit; } };
@@ -4030,4 +4102,9 @@ function startLofiRooms() {
 
 // Module dependencies can finish after classic deferred scripts on a cold load.
 const rendererReady = window.THREE ? Promise.resolve() : new Promise(resolve => window.addEventListener('lofi-renderer-ready', resolve, { once: true }));
-Promise.all([rendererReady, window.Store ? window.Store.ready : Promise.resolve()]).then(startLofiRooms);
+Promise.all([rendererReady, window.Store ? window.Store.ready : Promise.resolve()]).then(() => {
+  // Without 3D there's no room to draw, so say so instead of leaving an empty sky.
+  const can3D = () => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } };
+  if (!can3D()) { const card = document.getElementById('no3d'); card.hidden = false; card.querySelector('button').onclick = () => location.reload(); document.body.classList.add('no-3d'); return; }
+  startLofiRooms();
+});

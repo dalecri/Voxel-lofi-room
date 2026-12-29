@@ -23,3 +23,7 @@ test('French previews follow the corner desk and never a fridge',()=>{require('.
 
 
 test('Mood tracker previews the placed journal cover',()=>{require('../room-tools.js').register(LR);assert.deepEqual(L.FURNITURE.mood,['moodjournal']);assert.deepEqual(L.furniture({id:'mood'},[],LR.CAT),{id:'moodjournal',variant:0,present:false});assert.deepEqual(L.furniture({id:'mood'},[{t:'moodjournal',c:2}],LR.CAT),{id:'moodjournal',variant:2,present:true});});
+test('every tool has a thing for its shelf, and the short shelf only holds real tools',()=>{
+ const ids=L.TOOLS.map(t=>t.id);assert.ok(L.FEW.every(id=>ids.includes(id)));
+ for(const id of ids.filter(id=>!['rooms','moments','settings','breathing'].includes(id)))assert.ok(L.art({id},LR.CAT).def||L.ART[id],id);
+});

@@ -380,9 +380,20 @@ Verify with `node --test tests/*.test.cjs`, `npm run build`, and `python3 tests/
 
 `python3 tests/uiux-browser.py` covers the live-review regressions at 390px and desktop: progress is separate from Rename; H, Escape, Close and Menu dismiss the menu; Decorate never persists across reloads and exposes only its current enter/exit control. It also checks heading/help spacing and accessible switch states, including focus after changing a setting.
 
+## The polish layer (Dec 29, 2026)
+
+`polish.css` loads last and holds the newest look; its first lines are the easy things to change (shelf wood, how big the things on the shelves are, the night behind the room pictures).
+
+- **Tools** stand on shelves as voxel things. `ART` in `launcher.js` says which piece each tool uses; `FEW` in the same file lists the short shelf a new visitor starts with ("More tools" shows the rest, saved as `lr.tools`). Homes that were here before keep every tool.
+- **Home** greets you by name once you've typed one (tap the greeting; saved as `lr.guestName`, the same name the guest book uses), then shows each room as a picture and a New room card.
+- **Starter rooms** show pictures from `about/pictures/places/`, in the first-visit card, New room and Templates.
+- **Add tray:** `BASICS` in `main.js` is the order of the everyday tabs; themed worlds come after.
+- **Home Screen:** `manifest.webmanifest` and `assets/icon-180/192/512.png`. On an iPad or iPhone in Safari, Home shows one card on keeping rooms (save a copy, add to the Home Screen, bring the copy over).
+- **No 3D:** a browser that can't draw 3D gets a short message and a picture (`#no3d` in `index.html`).
+
 ## Home tab and corner readouts
 
-The first dock tab is **Home**: a greeting, your home's totals (rooms, pieces, plants, cats by name) and one row per saved room with its picture, pieces, cats, plants and how many lamps are on. Tap a room to go there. The lane card, pinned tools and Cozy moments follow. The French word of the day and the task list are no longer on this page; To-Do stays in Tools and French in its own corner. The tab's id is still `today`, so saved state keeps working.
+The first dock tab is **Home**: a greeting, one line of totals (rooms, pieces, plants, cats) and a picture of every saved room. Tap a room to go there. The lane card, pinned tools and Cozy moments follow. The French word of the day and the task list are no longer on this page; To-Do stays in Tools and French in its own corner. The tab's id is still `today`, so saved state keeps working.
 
 While exploring, the time and date sit top left and a small weather readout sits top right (temperature with Live weather on, otherwise one word like "Snow"). Both hide in Decorate, in sheets and in photos. The code is `home-tab.js` and `home-tab.css`. Verify with `node --test tests/home-tab.test.cjs` and, after building, `python3 tests/home-tab-browser.py`.
 

@@ -31,3 +31,8 @@ test('weather shows a temperature only with live weather', () => {
   assert.strictEqual(H.weatherText({ weather: 'snow', weatherDetails: { temperature: -4 } }).temp, '');
   assert.strictEqual(H.weatherText({ weather: 'clear', phase: 'night' }).icon, '☾');
 });
+
+test('the home line sums up rooms, pieces, plants and cats', () => {
+  assert.strictEqual(H.homeLine({ rooms: 1, pieces: 22, plants: 0, cats: ['Neo'] }), '1 room · 22 pieces · Neo');
+  assert.strictEqual(H.homeLine({ rooms: 2, pieces: 48, plants: 3, cats: [] }), '2 rooms · 48 pieces · 3 plants');
+});

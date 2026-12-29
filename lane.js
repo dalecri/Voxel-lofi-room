@@ -651,14 +651,14 @@
         el('p', '', awayNote, note); const ok = el('button', 'chipbtn', 'Thanks', note); ok.type = 'button'; ok.onclick = () => { dismissedAway = true; note.remove(); };
       }
       el('p','lane-intro muted','Step outside and stroll the street, pop straight into a place, or open your house to manage your rooms.',lane);
-      if (visitRoom) { const p = progress(), line = el('p', 'lane-finds', undefined, lane); line.textContent = p.carrying ? `📦 You’re carrying ${NEIGHBORS[p.carrying.to].name}’s parcel.` : p.found >= p.total ? `✨ You found all ${p.total} little things today.` : `✨ ${p.total - p.found} little thing${p.total - p.found === 1 ? '' : 's'} to find on the lane today.`; }
+      if (visitRoom) { const p = progress(), line = el('p', 'lane-finds', undefined, lane); line.textContent = p.carrying ? `You’re carrying ${NEIGHBORS[p.carrying.to].name}’s parcel.` : p.found >= p.total ? `You found all ${p.total} little things today.` : `${p.total - p.found} little thing${p.total - p.found === 1 ? '' : 's'} to find on the lane today.`; }
       if(model.life?.note?.date===today())el('p','muted','While you were away, Lane showers watered the garden.',lane);
       if(model.life?.book)el('p','muted','Juniper left a book on the bench. A ribbon marks a page for you.',lane);
       if (visitRoom) { const t = model.town, d = today(), thirsty = t.beds.some(b => b && growth(b) < GROWN && !b.water.includes(d)), bench = t.bench.stage < 3 && t.bench.last !== d, court = t.court.picks.length < COURT.length && t.court.last !== d;
         const todo = [thirsty && 'the garden could use water', bench && 'the bench needs a hand', court && 'the courtyard is ready for its next piece'].filter(Boolean);
-        if (todo.length) el('p', 'lane-todo', '🌱 ' + todo.join(', ').replace(/^./, c => c.toUpperCase()) + '.', lane); }
-      if (visitRoom) { const walk = el('button', 'chipbtn primary lane-walk', '🚶 Walk the lane', lane); walk.type = 'button'; walk.onclick = () => { play('flip'); visitRoom('street'); }; }
-      if (visitRoom && windDown && ['evening', 'night'].includes(phase())) { const w = el('button', 'chipbtn lane-wind', model.closedToday ? '☕ Another cup of tea' : '☕ Wind down for the day', lane); w.type = 'button'; w.onclick = () => windDown(); }
+        if (todo.length) el('p', 'lane-todo', todo.join(', ').replace(/^./, c => c.toUpperCase()) + '.', lane); }
+      if (visitRoom) { const walk = el('button', 'chipbtn primary lane-walk', 'Walk the lane', lane); walk.type = 'button'; walk.onclick = () => { play('flip'); visitRoom('street'); }; }
+      if (visitRoom && windDown && ['evening', 'night'].includes(phase())) { const w = el('button', 'chipbtn lane-wind', model.closedToday ? 'Another cup of tea' : 'Wind down for the day', lane); w.type = 'button'; w.onclick = () => windDown(); }
       const location=currentLocation();if(location){const status=el('div','lane-location',undefined,lane);el('span','',location,status);if(returnHome){const back=el('button','chipbtn','Back home',status);back.type='button';back.onclick=returnHome;}}
       const street = el('div', 'lane-street', undefined, lane); street.setAttribute('role', 'group'); street.setAttribute('aria-label', 'Places on the lane');
       const panels = {};

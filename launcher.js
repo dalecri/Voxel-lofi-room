@@ -33,6 +33,20 @@
   // The first ID is the preview when absent. Any matching piece in the room
   // supplies its actual model and variant; an absent asset is grayed in CSS only.
   const FURNITURE={notebook:['typewriter','ideajar','whiteboard'],digest:['morningpaper'],mood:['moodjournal'],tally:['tallycounter'],habits:['habitpot'],calendar:['calendar'],typewriter:['typewriter'],mailbox:['letterbox','mailbox'],groceries:['minifridge'],ideas:['ideajar'],tea:['kettle'],savings:['savingsjar','tipjar'],sketch:['sketchbook'],french:['frenchdesk'],whiteboard:['whiteboard'],wardrobe:['dresser'],merchant:['marketstall'],letters:['filecab'],scenes:['filecab'],photos:['filecab'],sound:['record','jukebox']};
+  // What stands on the shelf for each tool: a piece from the catalog, or one drawn just for this.
+  const ART={notebook:'editablebook',typewriter:'typewriter',letters:'mailbox',mailbox:'letterbox',ideas:'ideajar',whiteboard:'whiteboard',todo:'streakboard',habits:'habitpot',mood:'moodjournal',calendar:'calendar',tally:'gym-dumbbells',savings:'savingsjar',groceries:'fruitbowl',tea:'kettle',sound:'record',french:'frenchdesk',digest:'morningpaper',sketch:'painting',wardrobe:'companionwardrobe',photos:'galleryframe',scenes:'snowglobe',merchant:'merchantcat'};
+  const CAMERA={name:'Camera',kind:'small',group:'cozy',size:[1,1],vars:[[0]],build(m){
+    m.box(0,0,2,8,1,6,0x3a2f35).box(0,1,2,8,4,6,0xe9dcc6).box(0,4,2,8,5,6,0x3a2f35).box(1,5,3,3,6,5,0xd9694a).box(5,5,3,7,6,5,0x3a2f35);
+    m.box(2,1,6,6,4,7,0x3a2f35).box(3,1,7,5,4,8,0x6f8fa8).box(6,3,6,7,4,7,0xf5c25e);
+  }};
+  const DRAWN={camera:CAMERA};
+  function art(entry,CAT) {
+    if(DRAWN[entry.id])return {key:entry.id,def:DRAWN[entry.id]};
+    const id=ART[entry.id]||(entry.furnitureId&&CAT[entry.furnitureId]?entry.furnitureId:'arcade');
+    return {key:id,id:CAT[id]?id:'books',variant:0};
+  }
+  // The shelves a new visitor sees. Everything else waits behind "More tools".
+  const FEW=['sound','camera','photos','scenes','wardrobe','tea','notebook','todo','sketch','merchant'];
   function furniture(entry,items,CAT) {
     const ids=entry.furnitureId?[entry.furnitureId]:FURNITURE[entry.id] || [];
     const it=items.find(i=>!i.visitor&&ids.includes(i.t));
@@ -42,5 +56,5 @@
   function destinations(CAT,widgets,custom,portals) {
     return [...TOOLS.map(t=>({...t})),...portals(CAT,widgets,custom).map(p=>({...p,id:'portal:'+p.url,description:p.custom?'Your private link':'Open app'}))];
   }
-  const api={TOOLS,FURNITURE,furniture,destinations};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.LRLauncher=api;
+  const api={TOOLS,FURNITURE,ART,FEW,art,furniture,destinations};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.LRLauncher=api;
 })(typeof window!=='undefined'?window:globalThis);
