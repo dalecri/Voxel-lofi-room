@@ -54,4 +54,16 @@ swap(/https:\/\/unpkg\.com\/mediabunny@[\d.]+\/dist\/bundles\/mediabunny\.min\.m
 swap(/<script defer src="storage\.js"><\/script>/, '<script defer src="vendor/capacitor.js"></script>\n<script defer src="storage.js"></script>');
 writeFileSync(join(out, 'index.html'), html);
 
+// the page about the app, at /about/. It draws its rooms with the app's own files, so it needs the same swaps
+cpSync(join(root, 'about'), join(out, 'about'), { recursive: true });
+let about = readFileSync(join(root, 'about', 'index.html'), 'utf8');
+about = about.replace(/<!--FONTS-->[^]*?<!--\/FONTS-->/, '<link rel="stylesheet" href="../vendor/fonts.css">')
+  .replaceAll('https://unpkg.com/three@0.160.0/build/three.module.js', '../vendor/three/build/three.module.js')
+  .replaceAll('https://unpkg.com/three@0.160.0/examples/jsm/', '../vendor/three/examples/jsm/');
+writeFileSync(join(out, 'about', 'index.html'), about);
+// the app inside the page's phone: this same app, with its saving swapped for a pretend memory,
+// so nobody's real rooms are read or changed there
+mkdirSync(join(out, 'about', 'app'), { recursive: true });
+writeFileSync(join(out, 'about', 'app', 'index.html'), html.replace('<head>', '<head>\n<base href="../../">\n' + readFileSync(join(root, 'about', 'pretend-memory.html'), 'utf8')));
+
 console.log('www/ ready');

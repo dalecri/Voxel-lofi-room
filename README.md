@@ -24,6 +24,8 @@ python -m http.server 5180
 
 Then open http://localhost:5180.
 
+The page about the app lives in `about/` and shows at [heycristobal.com/Voxel-lofi-room/about](https://heycristobal.com/Voxel-lofi-room/about/). Its words, colours and picks are at the top of `about/index.html`, under EASY THINGS TO CHANGE.
+
 ## What you can do
 
 - **Decorate from scratch.** Over 410 voxel pieces in 22 groups.

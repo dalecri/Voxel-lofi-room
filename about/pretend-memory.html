@@ -1,0 +1,8 @@
+<script>
+/* This copy forgets everything when the page closes. The real rooms saved by the app are never read or changed. */
+(() => {
+  const kept = new Map(), pretend = { getItem: k => kept.has(String(k)) ? kept.get(String(k)) : null, setItem: (k, v) => { kept.set(String(k), String(v)); }, removeItem: k => { kept.delete(String(k)); }, clear: () => kept.clear(), key: i => [...kept.keys()][i] ?? null, get length() { return kept.size; } };
+  for (const name of ['localStorage', 'sessionStorage']) try { Object.defineProperty(window, name, { value: pretend, configurable: true }); } catch (e) {}
+  if (window.localStorage !== pretend) { document.write('<plaintext hidden>'); window.stop(); }   /* could not swap it: show nothing rather than risk a real room */
+})();
+</script>

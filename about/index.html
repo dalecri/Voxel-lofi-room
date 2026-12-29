@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lofi Rooms, tiny voxel rooms</title>
+<meta name="description" content="Lofi Rooms is a tiny voxel room you fill with furniture, records and cats. Build one and stay a while.">
+<meta name="theme-color" content="#2c3160">
+<link rel="canonical" href="https://heycristobal.com/Voxel-lofi-room/about/">
+<link rel="icon" type="image/png" href="../assets/icon.png">
+<!-- What people see when the link is shared. The picture is share.jpg, beside this file -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://heycristobal.com/Voxel-lofi-room/about/">
+<meta property="og:title" content="Lofi Rooms">
+<meta property="og:description" content="Build a tiny room. Stay a while.">
+<meta property="og:image" content="https://heycristobal.com/Voxel-lofi-room/about/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!--FONTS--><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet"><!--/FONTS-->
+<script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }</script>
+<!--
+  The page about LOFI ROOMS.
+  The room on this page is not a picture. It is the app's own room, drawn by the app's own code,
+  and it stays on screen while you scroll. Scrolling moves the clock: 11 at night, then morning,
+  day, evening, and night again.
+
+  What's in here, top to bottom:
+    1. HOW IT LOOKS     sizes and colours
+    2. THE PAGE         all the words, in plain HTML. Change them freely
+    3. EASY THINGS      the hours, the weather, the furniture, the list of rooms
+    4. HOW IT WORKS     the room, the clock, the cats, the records, the street, the phone
+-->
+<style>
+/* ============ 1. HOW IT LOOKS ============ */
+:root{
+  --ink:#3b2a25;--soft:rgba(59,42,37,.78);--on-ink:#fff7ee;            /* words by day */
+  --glass:rgba(255,249,242,.62);--edge:rgba(255,255,255,.65);--drop:rgba(90,48,28,.34);
+  --accent:#d9694a;--gap:clamp(20px,5vw,84px);
+  --serif:'Instrument Serif',Georgia,serif;--font:'Plus Jakarta Sans',system-ui,sans-serif;
+}
+.night{                                                                 /* and after dark */
+  --ink:#f3ecf8;--soft:rgba(243,236,248,.82);--on-ink:#231f3d;
+  --glass:rgba(38,34,68,.62);--edge:rgba(255,255,255,.13);--drop:rgba(4,3,14,.45);
+}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;background:#2c3160}
+body{margin:0;color:var(--ink);font:500 17px/1.5 var(--font);overflow-x:clip;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;transition:color .7s}
+h1,h2,h3,p,ul{margin:0;padding:0}
+h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.022em;line-height:.94;text-wrap:balance}
+h1{font-size:clamp(58px,8vw,138px)}
+h2{font-size:clamp(50px,6.4vw,108px)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+a{color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:56px;padding:0 28px;border-radius:99px;background:var(--ink);color:var(--on-ink);font-weight:700;font-size:16px;text-decoration:none;white-space:nowrap;transition:background-color .7s,color .7s,opacity .3s,visibility .3s}
+.glass{background:var(--glass);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--edge),0 18px 40px -20px var(--drop);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);transition:background-color .7s,border-color .7s}
+
+/* the sky, the skyline and the room: three layers that never scroll */
+#world{position:fixed;left:0;right:0;top:0;height:100vh;height:100lvh;overflow:hidden;background:#2c3160}
+#world>*{position:absolute}
+#sky{inset:0;background:linear-gradient(#2c3160,#141733)}
+#stars{left:0;top:0;width:2px;height:2px;border-radius:50%;opacity:.9;transition:opacity 1.2s}
+.hills{image-rendering:pixelated;transition:opacity .9s;opacity:0}
+.hills.on{opacity:1}
+#still{max-width:none;-webkit-mask:radial-gradient(closest-side,#000 84%,transparent);mask:radial-gradient(closest-side,#000 84%,transparent);pointer-events:none;transition:opacity .5s}
+#room{left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity .35s;touch-action:pan-y;cursor:grab}
+#room.live{opacity:1}#room:active{cursor:grabbing}
+#tags{inset:0;pointer-events:none;overflow:hidden}
+#tags button{position:absolute;left:0;top:0;padding:5px 13px 6px;border-radius:99px;font-weight:700;font-size:14px;line-height:1.3;pointer-events:auto;white-space:nowrap;will-change:transform}
+#tags button::before{content:"";position:absolute;inset:-9px -4px}
+
+/* the page on top. Taps go through it to the room, except on its own buttons */
+main{position:relative;pointer-events:none}
+main a,main button,main label,.sheet{pointer-events:auto}
+section{position:relative}
+.pin{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;align-items:flex-start;padding:clamp(84px,13svh,150px) var(--gap) calc(104px + env(safe-area-inset-bottom))}
+.pin>p{margin-top:20px;max-width:30ch;font-size:clamp(17px,1.45vw,21px);color:var(--soft);font-weight:600;transition:color .7s}
+.pin>.row{margin-top:28px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:48px;padding:0 20px;border-radius:99px;font-weight:700;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--on-ink)}
+@media (min-aspect-ratio:115/100){.pin h1,.pin h2{max-width:7.2em}.pin h2{max-width:6.4em}}
+
+/* always there: the name, the clock, the record, the way in */
+.top{position:fixed;z-index:5;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:calc(16px + env(safe-area-inset-top)) var(--gap) 0;font-family:var(--serif);font-size:clamp(24px,2vw,30px);line-height:1;letter-spacing:-.01em;pointer-events:none}
+.top>*{border-radius:99px;padding:.36em .72em .42em;margin:0 -.3em}
+.top a{text-decoration:none;pointer-events:auto}
+#clock small{font-size:.62em;margin-left:.16em}
+#clock{font-variant-numeric:tabular-nums;text-align:right}
+.dock{position:fixed;z-index:5;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;gap:10px;padding:0 var(--gap) calc(18px + env(safe-area-inset-bottom));pointer-events:none}
+.dock>*{pointer-events:auto}
+.now{display:flex;align-items:center;gap:4px;height:60px;padding:0 6px;border-radius:99px}
+.now button{display:flex;align-items:center;gap:12px;height:48px;border-radius:99px;font-weight:700;font-size:15px}
+#play{padding:0 16px 0 4px;text-align:left}
+#wx{width:48px;justify-content:center}
+#wx svg{width:24px;height:24px}
+.disc{flex:none;width:42px;height:42px;border-radius:50%;background:radial-gradient(circle,#fff 0 6%,var(--c,#e8784a) 7% 26%,#16131a 27% 38%,#2a2630 39% 41%,#16131a 42% 54%,#2a2630 55% 57%,#16131a 58%);animation:spin 3.4s linear infinite paused}
+.playing .disc{animation-play-state:running}
+@keyframes spin{to{transform:rotate(1turn)}}
+.away,[data-part=app] .dock>*{opacity:0;visibility:hidden}
+.dock>*{transition:background-color .7s,color .7s,border-color .7s,opacity .3s,visibility .3s}
+
+/* pieces to drop in, and rooms to move into: rows that scroll sideways */
+.strip{align-self:stretch;margin:auto calc(var(--gap)*-1) 0;padding:6px var(--gap);display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;pointer-events:auto;scroll-padding:0 var(--gap);overscroll-behavior-x:contain}
+.strip::-webkit-scrollbar{display:none}
+.strip button{flex:none;border-radius:20px;transition:transform .2s,background-color .7s}
+.strip button:active{transform:scale(.95)}
+#tray button{width:84px;height:84px;display:grid;place-items:center}
+#tray img{width:66px;height:66px;object-fit:contain;display:block}
+#places button{width:148px;padding:4px 4px 10px;font-weight:700;font-size:14px;line-height:1.2;text-align:center}
+#places img{display:block;width:138px;height:122px;object-fit:contain;margin:0 auto 4px}
+#places [aria-pressed=true]{background:var(--ink);color:var(--on-ink)}
+
+/* the crate of records, drawn like the one in the app */
+.sleeves{display:flex;margin:34px 0 0;padding-top:26px}
+.sleeves button{position:relative;width:clamp(96px,9.4vw,142px);aspect-ratio:1;margin-right:clamp(-46px,-3.1vw,-30px);border-radius:7px;transition:transform .4s cubic-bezier(.2,1.2,.3,1);color:#fff;text-align:left}
+.sleeves button:nth-child(odd){transform:rotate(-2.4deg)}.sleeves button:nth-child(even){transform:rotate(1.8deg)}
+.sleeves b{position:absolute;inset:0;border-radius:7px;background:var(--art),var(--c);background-size:var(--size,auto);box-shadow:0 12px 24px -8px rgba(20,10,20,.55),inset 0 0 0 1px rgba(255,255,255,.18)}
+.sleeves i{position:absolute;left:8%;top:0;width:84%;height:84%;border-radius:50%;background:radial-gradient(circle,var(--c) 0 15%,#111 16% 19%,#1c1a20 20%);transition:transform .45s cubic-bezier(.2,1,.3,1)}
+.sleeves [aria-pressed=true]{transform:translateY(-10px)!important;z-index:2}
+.sleeves [aria-pressed=true] i{transform:translateY(-34%)}
+.playing .sleeves [aria-pressed=true] i{animation:out 3.4s linear infinite}
+@keyframes out{from{transform:translateY(-34%) rotate(0)}to{transform:translateY(-34%) rotate(1turn)}}
+@media(hover:hover){.sleeves button:hover{transform:translateY(-8px)}.strip button:hover{transform:translateY(-3px)}}
+
+/* the phone with the real app in it */
+.try{min-height:100svh;display:grid;justify-items:center;text-align:center;gap:14px;padding:clamp(90px,14vh,150px) var(--gap) 150px}
+.phone{pointer-events:auto;margin-top:30px;width:min(404px,100vw - 36px);height:min(820px,max(560px,100svh - 210px));padding:11px;border-radius:54px;background:#17141d;box-shadow:0 0 0 2px rgba(255,255,255,.14),0 50px 80px -30px rgba(10,6,20,.7)}
+.screen{position:relative;width:100%;height:100%;border-radius:43px;overflow:hidden;background:linear-gradient(#ffc08e,#c26a8c);isolation:isolate}
+.screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.screen button{position:absolute;inset:0;width:100%;height:100%;display:grid;place-content:center;justify-items:center;gap:12px;color:#fff;font-weight:700;font-size:17px;transition:opacity .5s .2s,transform .6s cubic-bezier(.6,0,.3,1)}
+.screen button img{width:112px;height:112px;border-radius:26px;box-shadow:0 18px 34px -10px rgba(60,16,40,.6);animation:nudge 4s infinite}
+.screen .gone{opacity:0;transform:scale(3.4);pointer-events:none}
+@keyframes nudge{0%,84%,100%{transform:none}88%,95%{transform:translateY(-5px)}91%{transform:none}}
+
+/* what else is in the box */
+.sheet{position:relative;margin:0 auto;width:min(1180px,100% - var(--gap)*2);border-radius:34px;padding:clamp(26px,4vw,56px) clamp(24px,4.4vw,64px)}
+.sheet ul{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(28px,5vw,80px)}
+.sheet li{padding:20px 0;font-family:var(--serif);font-size:clamp(25px,2.5vw,37px);line-height:1.08;letter-spacing:-.012em}
+.sheet li+li+li{border-top:1px solid color-mix(in srgb,var(--ink) 20%,transparent)}
+footer{position:absolute;left:0;right:0;bottom:calc(92px + env(safe-area-inset-bottom));padding:0 var(--gap);font-weight:600;font-size:15px}
+footer a{text-underline-offset:4px;padding:12px 0;pointer-events:auto}
+
+/* how long each part of the day lasts, in screens of scrolling */
+#hero{height:190svh}#empty{height:330svh}#cats{height:210svh}#record{height:210svh}#lane{height:220svh}#places{}#rooms{height:230svh}#facts{padding:20vh 0 30vh}#end{height:260svh}
+
+@media (max-aspect-ratio:115/100){                                      /* phones, and iPads held upright */
+  .pin{padding-top:calc(clamp(76px,9.5svh,120px) + env(safe-area-inset-top))}
+  h1{font-size:clamp(42px,13.8vw,120px)}h2{font-size:clamp(38px,11.4vw,96px)}
+  .pin>p{margin-top:14px}.pin>.row{margin-top:18px}
+  .sleeves{margin:auto auto 0 0}
+  .pin>.low{margin-top:auto}
+  .sheet ul{grid-template-columns:minmax(0,1fr)}.sheet li+li{border-top:1px solid color-mix(in srgb,var(--ink) 20%,transparent)}
+}
+@media (max-height:520px){                                              /* a phone held sideways */
+  h1,h2{font-size:clamp(38px,12.5vh,56px)}.pin{padding-top:76px;padding-bottom:78px}.pin>p{margin-top:10px;font-size:15px}.pin>.row{margin-top:12px}
+  .now{height:52px}.pill{height:48px}.sleeves{margin-top:8px}.sleeves button{width:78px}
+  #tray button{width:52px;height:52px;border-radius:16px}#tray img{width:40px;height:40px}#places button{width:auto;height:44px;padding:0 16px}#places img{display:none}.pin h2{max-width:none!important}
+}
+@media (max-width:430px){.sleeves button{width:clamp(66px,22.4vw,88px);margin-right:-9.5vw}#play span{max-width:104px;line-height:1.15;font-size:14px}}
+@media (max-width:374px){#play span{display:none}#play{padding-right:4px}.dock .pill{padding:0 20px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body class="night">
+
+<!-- the world behind the words -->
+<div id="world">
+  <div id="sky"></div><div id="stars"></div>
+  <canvas class="hills" aria-hidden="true"></canvas><canvas class="hills" aria-hidden="true"></canvas>
+  <img id="still" src="pictures/hero.webp" alt="A tiny voxel room at night, with a fire, a sofa, a fish tank and cats">
+  <canvas id="room" aria-label="A tiny voxel room. Drag it to turn it, tap things to use them"></canvas>
+  <div id="tags"></div>
+</div>
+
+<!-- ============ 2. THE PAGE ============ -->
+<header class="top"><a class="glass" href="#hero">Lofi Rooms</a><span class="glass" id="clock"></span></header>
+
+<main>
+
+<section id="hero"><div class="pin">
+  <h1>Build a tiny room. Stay a while.</h1>
+  <p>700 pieces of furniture, six records and some cats.</p>
+  <div class="row"><a class="pill" href="../" data-open id="hero-open">Open Lofi Rooms</a></div>
+</div></section>
+
+<section id="empty"><div class="pin">
+  <h2 id="empty-said">It starts empty.</h2>
+  <div class="strip" id="tray" aria-label="Pieces to drop in"></div>
+</div></section>
+
+<section id="cats"><div class="pin">
+  <h2>Four real cats live here.</h2>
+  <p>Cali, Neo, Ramses and Diego. Tap one.</p>
+</div></section>
+
+<section id="record"><div class="pin">
+  <h2>Put a record on.</h2>
+  <div class="sleeves" id="sleeves"></div>
+</div></section>
+
+<section id="lane"><div class="pin">
+  <h2>There’s a street outside.</h2>
+  <p id="lane-said">Puddle only comes out when it rains.</p>
+  <div class="row low"><button class="chip glass" id="wet" aria-pressed="false">Make it rain</button></div>
+</div></section>
+
+<section id="rooms"><div class="pin">
+  <h2>Or live somewhere else.</h2>
+  <div class="strip" id="places" aria-label="Rooms to start from"></div>
+</div></section>
+
+<section id="app"><div class="try">
+  <h2>This one is the real app.</h2>
+  <div class="phone"><div class="screen" id="screen"><button aria-label="Open the real app here"><img src="../assets/icon.png" alt="" width="112" height="112">Lofi Rooms</button></div></div>
+</div></section>
+
+<section id="facts"><div class="sheet glass">
+  <ul>
+    <li>Free, with no account.</li>
+    <li>Your rooms stay on your device until you share one.</li>
+    <li>Morning and night follow your clock.</li>
+    <li>Doors join your rooms into a house.</li>
+    <li>Walk around inside as a tiny you.</li>
+    <li>Send a friend a room, and they can sign the guest book.</li>
+  </ul>
+</div></section>
+
+<section id="end"><div class="pin">
+  <h2>Leave a lamp on.</h2>
+  <div class="row"><a class="pill" href="../" data-open id="end-open">Open Lofi Rooms</a></div>
+  <footer><a href="https://heycristobal.com/">Made by Cristobal</a></footer>
+</div></section>
+
+</main>
+
+<nav class="dock" aria-label="Sound, weather and the app">
+  <div class="now glass"><button id="play" aria-pressed="false"><i class="disc"></i><span>Play music</span></button><button id="wx" aria-label="Change the weather"></button></div>
+  <a class="pill away" href="../" data-open id="open">Open Lofi Rooms</a>
+</nav>
+
+<script>
+// ============================================================
+// 3. EASY THINGS TO CHANGE
+// ============================================================
+const KNOBS = {
+  app: '../',           // where every "Open Lofi Rooms" button goes, and where the room's code is
+  sway: 1,              // how much the room turns with your mouse (0 = not at all)
+  dropFrom: 5,          // how high furniture falls from
+  lampsOut: 0.55,       // at the end of the page: how far you scroll before only one lamp is left (0 to 1)
+  sharp: 3.2,           // how sharp the room is. Lower it if an old iPad feels slow (try 1.5)
+};
+
+// Every part of the page: the hour it starts, the weather, and what the windows look out on.
+// Hours run past 24 so the clock only goes forward: 29.5 is 5:30 the next morning.
+// Views: city, forest, ocean, cabin, hills, laurentians. Weather: clear, rain, storm, snow.
+const DAY = [
+  { id: 'hero',   from: 23.2, weather: 'rain',  view: 'city' },
+  { id: 'empty',  from: 29.6, weather: 'clear', view: 'hills' },
+  { id: 'cats',   from: 36.6, weather: 'clear', view: 'laurentians' },
+  { id: 'record', from: 41.2, weather: 'clear', view: 'city' },
+  { id: 'lane',   from: 42.7, weather: 'clear', view: 'laurentians' },
+  { id: 'rooms',  from: 45.2, weather: 'clear', view: 'city' },
+  { id: 'app',    from: 47,   weather: 'clear', view: 'city' },
+  { id: 'facts',  from: 47.6, weather: 'clear', view: 'city' },
+  { id: 'end',    from: 48.2, weather: 'snow',  view: 'cabin' },
+];
+const DAY_ENDS = 50.4;
+
+// The room, in the order things land. x and z count squares across the floor, r turns a piece,
+// c picks its colour. On the walls, k is which wall, u is how far along, e is how high.
+// Things in the second list sit on top of the piece.
+const HOME = {
+  wall: { style: 'wainscot', color: 7 }, floor: { style: 'herring' },
+  things: [
+    ['roundrug',     { x: 4, z: 4, c: 0 }],
+    ['sofa',         { x: 0, z: 5, r: 1, c: 4 }],
+    ['drapewindow',  { k: 0, u: 6, e: 2, c: 0 }],
+    ['floorlamp',    { x: 0, z: 8, c: 0, on: true }],
+    ['fireplace',    { x: 3, z: 0, c: 0, on: true }, [['candle', { lx: 0, lz: 0, on: true }], ['bonsai', { lx: 1, lz: 0 }]]],
+    ['bookshelf',    { x: 0, z: 0, c: 0 }, [['moonlamp', { lx: 0, lz: 0, on: true }], ['succulent', { lx: 1, lz: 0 }]]],
+    ['desk',         { x: 6, z: 0, c: 0 }, [['laptop', { lx: 0, lz: 0, on: true }], ['lamp', { lx: 1, lz: 0, c: 0, on: true }]]],
+    ['chair',        { x: 6, z: 1, r: 2, c: 1 }],
+    ['sideboard',    { x: 0, z: 2, r: 1, c: 1 }, [['record', { lx: 0, lz: 0 }], ['vinylcrate', { lx: 1, lz: 0 }], ['lavalamp', { lx: 2, lz: 0, on: true }]]],
+    ['fairylights',  { k: 1, u: 2, e: 6, c: 0, on: true }],
+    ['painting',     { k: 1, u: 2, e: 3, c: 0 }],
+    ['artistposter', { k: 1, u: 4, e: 3, c: 2 }],
+    ['neon',         { k: 1, u: 6, e: 4, c: 1, on: true }],
+    ['coffee',       { x: 3, z: 5, r: 1, c: 1 }, [['mug', { lx: 0, lz: 0, c: 1 }], ['readingstack', { lx: 1, lz: 0 }]]],
+    ['armchair',     { x: 7, z: 3, r: 3, c: 1 }],
+    ['plant',        { x: 5, z: 0, c: 0 }],
+    ['cattree',      { x: 9, z: 0, c: 0 }],
+    ['clock',        { k: 0, u: 9, e: 5, c: 0 }],
+    ['hangplant',    { k: 0, u: 5, e: 5, c: 0 }],
+    ['recordframe',  { k: 0, u: 2, e: 5, c: 0 }],
+    ['aquarium',     { x: 9, z: 4, r: 3, c: 0, on: true }],
+    ['fiddle',       { x: 0, z: 9, c: 0 }],
+    ['catbed',       { x: 4, z: 2, c: 2 }],
+    ['pouf',         { x: 3, z: 8, c: 3 }],
+    ['cat',          { x: 6, z: 6, c: 0 }],
+    ['cat',          { x: 5, z: 2, c: 1 }],
+    ['cat',          { x: 4, z: 7, c: 2 }],
+    ['cat',          { x: 8, z: 7, c: 3 }],
+  ],
+};
+// Pieces you can drop in yourself. The names are the app's own names for its furniture
+const TRAY = ['beanbag', 'cactus', 'arcade', 'mushroom', 'telescope', 'tripod', 'piano', 'plant', 'robovac', 'guitar', 'cattree', 'arclamp', 'jukebox', 'snakeplant'];
+// The rooms at the bottom, in order. The names are the app's own templates
+const PLACES = {
+  mxcasa: 'Casa Azul', libold: 'Old Library', neocity: 'Neo City', tearoom: 'Tokyo Tea Room', greathall: 'Great Hall', crystalcave: 'Crystal Cave', barnightowl: 'The Night Owl Bar',
+  zengarden: 'Zen Garden', shipcabin: 'Starship Cabin', euoldtown: 'Old Town Square', moonview: 'Moon Viewing Deck', euparis: 'Parisian Apartment', neoncapsule: 'Neon Capsule', mxpueblo: 'Pueblo Plaza',
+  barcafe: 'Corner Café', castlekeep: 'Castle Keep', alley: 'Neon Alley', nook: 'Reading Nook', alienbridge: 'Alien Bridge', city: 'City Block', minehideout: 'Mine Hideout', libreading: 'Reading Room',
+  den: 'Gamer Den', futurelab: 'Future Lab', tramstop: 'Tram Stop', loft: 'Cat Loft', study: 'Lofi Study', homeyreset: 'Sunday Reset',
+};
+// The six records: name, colour and the drawing on the sleeve, all from the app's own crate
+const RECORDS = [
+  ['Late night lofi', '#3a3a6a', 'radial-gradient(circle at 70% 30%,#fff8d8 0 12%,transparent 13%),radial-gradient(circle at 20% 20%,#fff 0 1.5%,transparent 2%),radial-gradient(circle at 40% 55%,#fff 0 1.2%,transparent 2%)'],
+  ['Rainy day jazz', '#4a8ab0', 'repeating-linear-gradient(135deg,rgba(255,255,255,.22) 0 10px,transparent 10px 24px)'],
+  ['Sunny morning', '#f2c14e', 'radial-gradient(circle at 50% 42%,#fff6c8 0 22%,transparent 23%),repeating-conic-gradient(from 0deg at 50% 42%,rgba(255,255,255,.34) 0 6deg,transparent 6deg 20deg)'],
+  ['Chillhop bounce', '#e86a8a', 'radial-gradient(circle,rgba(255,255,255,.4) 0 3px,transparent 4px)', '22px 22px,auto'],
+  ['Morning bossa', '#e8784a', 'repeating-radial-gradient(circle at 0 100%,rgba(255,255,255,.26) 0 6px,transparent 6px 18px)'],
+  ['Dreamy ambient', '#6ab07a', 'radial-gradient(circle at 30% 35%,rgba(255,255,255,.6),transparent 30%),radial-gradient(circle at 72% 60%,rgba(255,255,255,.45),transparent 35%)'],
+];
+</script>
+
+<script>
+// ============================================================
+// 4. HOW IT WORKS
+// ============================================================
+{
+const $ = id => document.getElementById(id), body = document.body, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wait = ms => new Promise(go => setTimeout(go, ms));
+const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const canvas = $('room'), still = $('still'), world = $('world'), tags = $('tags');
+document.querySelectorAll('[data-open]').forEach(a => { a.href = KNOBS.app; });
+
+let view = null, room = null, now = null;          // the app's room drawer, the room on screen, the part of the page we're in
+let weather = 'rain', phase = 'night', hour = DAY[0].from, W = 0, H = 0, side = false, place = Object.keys(PLACES)[0];
+let turned = 0, sway = 0, dragging = false, moved = 0, t = 0;
+
+// ---------- where the room stands: beside the words on wide screens, under them on tall ones ----------
+const STAND = { hero: { zoom: 1, low: .045 }, empty: { zoom: .9, up: .035 }, record: { zoom: .96 }, rooms: { zoom: .88, up: .07 } };
+function stand() {
+  const s = STAND[now?.id] || {}, tall = innerHeight;
+  let zoom = (side ? (tall < 520 ? 1.08 : .95) : W > 600 ? .88 : .97) * (s.zoom || 1), up = (s.up || 0) * tall - (side ? 0 : (s.low || 0) * tall);
+  if (now?.id === 'record' && !side) { zoom *= .86; up += tall * .06; }
+  return { zoom, shift: side ? W * .205 : 0, lift: (side ? -tall * .005 : -tall * .062) + up + (H - tall) / 2 };
+}
+const at = { zoom: 1, shift: 0, lift: 0 };          // where it is now, easing towards stand()
+function placeStill() {
+  const s = stand(), a = W / H, size = H * 17 * s.zoom / Math.max(a > 1 ? 19 : 17, 16.6 / a);
+  Object.assign(still.style, { width: size + 'px', height: size + 'px', left: W / 2 + s.shift - size / 2 + 'px', top: H / 2 - s.lift - size / 2 + 'px' });
+}
+
+// ---------- the sky and the skyline ----------
+const SKIES = { morning: ['#fde4d2', '#f0aaa6', 0], day: ['#f8e8d0', '#d8a77e', 0], evening: ['#ffc08e', '#c26a8c', .35], night: ['#2c3160', '#141733', 1] };   // used until the room itself is ready
+const hills = [...document.querySelectorAll('.hills')]; let hill = 0, hillView = '', hillKey = '', hillTimer = 0, sky = SKIES.night;
+const wet = () => weather === 'rain' || weather === 'storm';
+function setSky(top, bot, night) {
+  sky = [top, bot, night]; $('sky').style.background = `linear-gradient(${top},${bot})`; $('stars').style.opacity = clamp((night - .5) * 2, 0, .9) * (weather === 'clear' ? 1 : .35);
+  const n = parseInt(top.slice(1), 16), light = ((n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11) / 255, dark = light < .5;
+  if (dark !== body.classList.contains('night')) body.classList.toggle('night', dark);
+  document.querySelector('meta[name=theme-color]').content = top; paintHills();
+}
+function paintHills() { if (!hillTimer) hillTimer = setTimeout(() => { hillTimer = 0; drawHills(); }, 120); }
+function drawHills() {
+  if (!window.LRBackdrop) return;
+  const cell = Math.max(3, Math.round(Math.max(W, H * .6) / 170)), w = Math.ceil(W / cell), h = Math.ceil(H * .92 / cell), v = now?.view || 'city', key = [v, ...sky.slice(0, 2), Math.round(sky[2] * 20), wet(), w, h].join();
+  if (key === hillKey) return; hillKey = key;
+  if (v !== hillView) { if (hillView) hills[hill].classList.remove('on'); hill = 1 - hill; hillView = v; hills[hill].classList.add('on'); }
+  const c = hills[hill], g = c.getContext('2d'); c.width = w; c.height = h; Object.assign(c.style, { left: 0, width: w * cell + 'px', height: h * cell + 'px', top: (side ? .36 : .30) * H + 'px' });
+  const img = g.createImageData(w, h); img.data.set(LRBackdrop.paint({ view: v, W: w, H: h, top: sky[0], bot: sky[1], night: sky[2], rain: wet() })); g.putImageData(img, 0, 0);
+}
+if (window.CSS && !CSS.supports('height', '1svh')) document.documentElement.style.setProperty('--h', '1');
+
+$('stars').style.boxShadow = Array.from({ length: 110 }, (_, i) => `${(Math.random() * 100).toFixed(1)}vw ${(Math.pow(Math.random(), 1.5) * 62).toFixed(1)}vh ${i % 5 ? 0 : .6}px rgba(255,255,255,${(.35 + Math.random() * .6).toFixed(2)})`).join();
+
+// ---------- the clock: scrolling moves it ----------
+const parts = DAY.map((d, i) => ({ ...d, el: $(d.id), to: DAY[i + 1]?.from ?? DAY_ENDS }));
+const phaseAt = h => (h %= 24) >= 5 && h < 10 ? 'morning' : h >= 10 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'evening' : 'night';   // the same hours as the app
+let clockText = '', lastTop = -1, scrolledAt = 0;
+function readScroll() {
+  if (scrollY === lastTop) return; lastTop = scrollY; scrolledAt = performance.now();
+  const mid = innerHeight * .5; let part = parts[0], p = 0;
+  for (const q of parts) { const r = q.el.getBoundingClientRect(); if (r.top <= mid || q === parts[0]) { part = q; const from = q === parts[0] ? scrollY + r.top : r.top - mid, all = q === parts[0] ? r.height - mid : r.height - (q === parts[parts.length - 1] ? mid : 0); p = clamp(-from / Math.max(1, all), 0, 1); } }
+  part.p = p; hour = part.from + (part.to - part.from) * p;
+  const m = Math.floor(hour * 60) % 1440, hh = Math.floor(m / 60), text = (hh % 12 || 12) + ':' + String(m % 60).padStart(2, '0');
+  if (text !== clockText) { clockText = text; $('clock').replaceChildren(text, make('small', { textContent: hh < 12 ? 'am' : 'pm' })); }
+  if (part !== now) enter(part);
+  const ph = phaseAt(hour); if (ph !== phase) { phase = ph; setPhase(); }
+  part.scroll?.(p);
+}
+function setPhase() {
+  if (view) { view.setPhase(phase); view.refreshEnv(phase); if (now?.id === 'lane') buildLane(); } else setSky(...SKIES[phase]);
+  if (!view) showStill();
+}
+
+// ---------- the weather ----------
+const SKY_ICONS = {
+  clear: '<circle cx="12" cy="12" r="4.200"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/>',
+  rain: '<path d="M7 15a4 4 0 0 1 .3-8 5.500 5.500 0 0 1 10.400 1.300A3.400 3.400 0 0 1 17.500 15M9 18l-1 3M13 18l-1 3M17 18l-1 3"/>',
+  storm: '<path d="M7 15a4 4 0 0 1 .3-8 5.500 5.500 0 0 1 10.400 1.300A3.400 3.400 0 0 1 17.500 15M13 12l-3 5h4l-2 4"/>',
+  snow: '<path d="M7 15a4 4 0 0 1 .3-8 5.500 5.500 0 0 1 10.400 1.300A3.400 3.400 0 0 1 17.500 15M8.500 19h.01M12 21h.01M15.500 19h.01M12 17.500h.01"/>',
+};
+function setWeather(w) {
+  weather = w; const b = $('wx'); b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SKY_ICONS[w]}</svg>`; b.setAttribute('aria-label', `Weather: ${w}. Tap to change it`);
+  const out = w !== 'clear'; $('wet').setAttribute('aria-pressed', out); $('wet').textContent = out ? 'Let it dry' : 'Make it rain'; $('lane-said').textContent = out ? 'There’s Puddle, under the awning.' : 'Puddle only comes out when it rains.';
+  if (view) { view.setWeather(w); view.setRain(wet()); if (now?.id === 'lane') buildLane(); }
+  setSky(...sky); if (!view) showStill();
+}
+$('wx').onclick = () => { const all = Object.keys(SKY_ICONS); setWeather(all[(all.indexOf(weather) + 1) % all.length]); };
+$('wet').onclick = () => setWeather(weather === 'clear' ? 'rain' : 'clear');
+
+// ---------- moving from one part of the page to the next ----------
+function enter(part) {
+  now = part; turned = 0; tags.replaceChildren(); labels = [];
+  if (part.weather !== weather) setWeather(part.weather);
+  paintHills(); placeStill(); body.dataset.part = part.id;
+  if (view) { view.driftGoal = part.id === 'end' ? 1 : 0; phase = phaseAt(hour); if (view.phase !== phase) { view.setPhase(phase); view.env.phase = phase; } part.enter?.(); } else showStill();
+}
+// Without 3D, the page shows pictures of the same rooms
+function showStill() {
+  if (view || !now) return; const id = now.id, src = id === 'hero' ? 'hero' : id === 'empty' ? (now.p > .35 ? 'day' : 'empty') : id === 'cats' ? 'cats' : id === 'record' ? 'evening' : id === 'lane' ? (weather === 'clear' ? 'lane' : 'lane-rain') : id === 'rooms' ? 'places/' + place : id === 'end' ? 'hero' : '';
+  still.style.opacity = src ? 1 : 0; if (src && !still.src.endsWith(src + '.webp')) still.src = `pictures/${src}.webp`;
+}
+
+// ---------- rooms ----------
+let ROOMS = {}, hidden = new Set(), drops = new Map(), swap = 0, base = 0;
+function build(spec) {
+  const r = new LR.Room(); r.wall = { ...spec.wall }; r.floor = { ...spec.floor };
+  const add = (type, o, kids) => { if (!LR.CAT[type]) return; const it = r.make(type, { ...o }); if (!r.canPlace(it)) { console.warn('No space for', type); return; } r.add(it); (kids || []).forEach(([k, ko]) => add(k, { p: it.id, ...ko })); };
+  spec.things.forEach(th => add(...th)); return r;
+}
+const template = key => { const r = new LR.Room(); LR.PRESETS[key].make(r); return r; };
+async function show(r, { fade = true, drop = false } = {}) {
+  const turn = ++swap; if (room === r) { canvas.classList.add('live'); return true; }
+  if (fade && room) { canvas.classList.remove('live'); await wait(CALM ? 0 : 260); if (turn !== swap) return; }
+  room = r; room.view = now.view; hidden.clear(); drops.clear(); hold();
+  view.sync(room); if (fade) Object.assign(at, stand()); if (drop) dropAll(); canvas.classList.add('live'); return true;
+}
+const away = () => { swap++; canvas.classList.remove('live'); };
+
+// things fall into place, one after another
+const land = id => { view.boing(id); const it = room.get(id); if (it && heard()) { const C = LR.CAT[it.t]; Sound.place(C.kind === 'small' ? .12 : C.kind === 'wall' ? .3 : .5); } };
+function drop(id, delay = 0) { const o = view.objs.get(id); hidden.delete(id); if (!o) return; if (CALM) { o.visible = true; hold(); return; } drops.set(id, { from: t + delay, y: o.position.y }); if (delay) o.visible = false; hold(); }
+function dropAll() { const n = room.items.length, gap = Math.min(.05, 1.3 / n), order = k => ({ rug: 0, floor: 1, wall: 2, small: 3, pet: 4 }[LR.CAT[k.t].kind] ?? 1); room.items.slice().sort((a, b) => order(a) - order(b)).forEach((it, i) => drop(it.id, .1 + i * gap)); }
+function fall() {
+  let landed = false;
+  for (const [id, d] of drops) { const o = view.objs.get(id); if (!o) { drops.delete(id); continue; } const k = (t - d.from) / .34; if (k < 0) { o.visible = false; continue; } o.visible = true; const high = LR.CAT[room.get(id).t].kind === 'small' ? 1.6 : KNOBS.dropFrom; if (k >= 1) { o.position.y = d.y; drops.delete(id); land(id); landed = true; } else o.position.y = d.y + high * (1 - k * k); }
+  if (landed) hold();      // its light comes on when it lands
+}
+// pieces that haven't arrived yet stay out of sight, and so does their light
+function hold() { if (!view) return; for (const id of hidden) { const o = view.objs.get(id); if (o) o.visible = false; } for (const L of view.pool) { const it = L.userData.it; if (it && (hidden.has(it.id) || drops.has(it.id))) L.userData.base = 0; else if (it) L.userData.base = LR.CAT[it.t].light.i; } }
+const relight = () => { view.sync(room); hold(); };
+
+// ---------- using things, the way the app does ----------
+function use(it) {
+  const C = LR.CAT[it.t], id = it.id, F = C.fx || {}; view.boing(id); wakeSound();
+  const flip = () => { it.on = !it.on; relight(); };
+  if (C.tap === 'pet') { view.petCat(id); Sound.purr(true); setTimeout(() => Sound.purr(false), 2400); if (now.id !== 'cats') note(it, `${it.name || LR.CATS[it.c].name} purrs ♥`); return; }
+  if (['music', 'mood', 'crate'].includes(C.tap)) { play(C.tap === 'crate' ? (record + 1) % RECORDS.length : record, C.tap === 'crate' || !playing); return; }
+  if (['toggle', 'curtain', 'blinds', 'raise', 'mist', 'shoji', 'building', 'tank'].includes(C.tap)) { flip(); C.tap === 'curtain' || C.tap === 'blinds' ? Sound.swish() : C.anim === 'fire' && it.on ? Sound.ignite() : Sound.lampClick(it.on, 1); if (C.tap === 'tank' && it.on) view.feedFish(id); return; }
+  if (C.tap === 'screen') { const n = (C.channels || []).length; if (!it.on) { it.on = true; it.ch = 0; } else if ((it.ch | 0) + 1 >= n) { it.on = false; it.ch = 0; } else it.ch = (it.ch | 0) + 1; relight(); Sound.click(it.on); return; }
+  if (C.tap === 'arcade') { it.on = true; relight(); view.play(id, 9); Sound.coin(); return; }
+  if (C.tap === 'fx') { if (F.toggle) flip(); if (F.burst && (!F.toggle || it.on)) view.burst(id, F.burst, F.secs || 3); if (F.excite) view.excite(id); if (F.spin) view.spin(id); if (F.door) view.openDoor(id); Sound.click(true); return; }
+  if (C.tap === 'spin') { view.spin(id); Sound.whoosh(); return; }
+  if (C.tap === 'door') { view.openDoor(id); Sound.creak(); return; }
+  if (C.tap === 'robot') { view.petCat(id); Sound.beep(); return; }
+  if (C.tap === 'piano') { Sound.piano(); for (let k = 0; k < 4; k++) setTimeout(() => { const p = view.itemPoint(id, [3 + k * 3, 18, 6]); if (p) view.icon('note', p, { size: .3 }); }, k * 200); return; }
+  if (C.tap === 'strum') { Sound.strum(); return; }
+  if (['boil', 'brew', 'pour', 'slurp', 'sip'].includes(C.tap)) { view.burst(id, 'steam', 2.5); Sound.sip(); return; }
+  if (C.tap === 'water') { const p = view.itemPoint(id, [4, 14, 4]); if (p) { view.icon('drop', p, { size: .24, vy: -.4, life: 1 }); view.sparkle(p, 0xa8f0a0, 10); } Sound.water(); return; }
+  if (C.tap === 'petals') { view.burst(id, 'petals', 3); return; }
+  if (C.tap === 'puff') { view.burst(id, 'smoke', 3); return; }
+  Sound.place(.3);
+}
+// drag to turn the room, tap to use what's in it
+let down = null;
+canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, last: e.clientX }; moved = 0; });
+addEventListener('pointermove', e => {
+  if (e.pointerType === 'mouse' && !down) sway = (e.clientX / innerWidth - .5) * KNOBS.sway;
+  if (!down) return; moved = Math.max(moved, Math.hypot(e.clientX - down.x, e.clientY - down.y)); if (moved > 7) { dragging = true; turned -= (e.clientX - down.last) * .0085; } down.last = e.clientX;
+});
+canvas.addEventListener('pointerup', e => { if (down && moved <= 7 && view && room) { const hit = view.pickItem(e.clientX, e.clientY), it = hit && room.get(hit.id); if (it) use(it); } });
+['pointerup', 'pointercancel'].forEach(n => addEventListener(n, () => { down = null; dragging = false; }));
+canvas.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || down || !view || !room || (e.timeStamp - (canvas.seen || 0)) < 90) return; canvas.seen = e.timeStamp; canvas.style.cursor = view.pickItem(e.clientX, e.clientY) ? 'pointer' : ''; });
+
+// ---------- names that follow the cats ----------
+let labels = [];
+function label(it, text, secs) { const b = make('button', { className: 'glass', textContent: text }); b.onclick = () => use(it); tags.append(b); const L = { it, b, until: secs ? t + secs : 0 }; labels.push(L); return L; }
+function note(it, text) { labels.filter(l => l.it === it && l.until).forEach(l => { l.until = -1; }); label(it, text, 1.8); }
+function placeLabels() {
+  for (const L of labels) {
+    if (L.until && t > L.until) { L.b.remove(); L.gone = true; continue; }
+    const p = view.petAt(L.it.id) || (() => { const o = view.objs.get(L.it.id); return o ? o.position.clone() : null; })(); if (!p || !room.get(L.it.id)) { L.b.hidden = true; continue; }
+    L.b.hidden = drops.has(L.it.id) || hidden.has(L.it.id); p.y += LR.CAT[L.it.t].kind === 'pet' ? 1.5 : 1.75; p.add(view.root.position).project(view.isoCam);
+    L.x = (p.x + 1) / 2 * W; L.y = (1 - p.y) / 2 * H;
+  }
+  labels.filter(l => !l.gone && !l.b.hidden).sort((a, b) => b.y - a.y).forEach((l, i, all) => { for (const o of all.slice(0, i)) if (Math.abs(o.x - l.x) < 76 && Math.abs(o.y - l.y) < 34) l.y = o.y - 34; l.b.style.transform = `translate(${l.x.toFixed(1)}px,${l.y.toFixed(1)}px) translate(-50%,-50%)`; });   // names never cover each other
+  if (labels.some(l => l.gone)) labels = labels.filter(l => !l.gone);
+}
+
+// ---------- records ----------
+let playing = false, record = 0, soundT = 0; const noise = () => {}, Quiet = new Proxy({}, { get: () => noise }); let Sound = Quiet;
+const heard = () => Sound !== Quiet && Sound.ctx && Sound.ctx.state === 'running' && playing;
+function wakeSound() { if (!window.LofiSound) return; Sound = window.LofiSound; try { Sound.init(); Sound.ctx?.resume?.(); } catch (e) { Sound = Quiet; } }
+function play(i, on = true) {
+  wakeSound(); if (Sound === Quiet) return; record = i; playing = on; Sound.setMood(i); Sound.setMusic(on); if (view) view.music = on;
+  body.classList.toggle('playing', on); $('play').setAttribute('aria-pressed', on); $('play').querySelector('span').textContent = on ? RECORDS[i][0] : 'Play music'; document.querySelector('.disc').style.setProperty('--c', RECORDS[i][1]);
+  [...$('sleeves').children].forEach((b, k) => b.setAttribute('aria-pressed', on && k === i)); if (!on) hush();
+}
+const hush = () => { try { Sound.soundscape({ dt: .3, night: 0 }); } catch (e) {} };
+$('play').onclick = () => play(record, !playing);
+RECORDS.forEach(([name, col, art, size], i) => { const b = make('button', { title: name }, make('i'), make('b')); b.setAttribute('aria-label', name); b.setAttribute('aria-pressed', false); b.style.setProperty('--c', col); b.style.setProperty('--art', art); if (size) b.style.setProperty('--size', size); b.onclick = () => play(i, !(playing && record === i)); $('sleeves').append(b); });
+function listen(dt) {      // what the room itself sounds like: the fire, the rain, the birds
+  soundT += dt; if (soundT < .3 || !playing) return; const inside = !!room && now.id !== 'lane';
+  Sound.soundscape({ dt: soundT, night: sky[2], rain: weather === 'storm' ? 2 : weather === 'rain' ? 1 : 0, wind: weather === 'snow' ? .7 : 0, fire: room && room.items.some(i => LR.CAT[i.t].anim === 'fire' && i.on && !hidden.has(i.id)) ? .7 : 0, clock: 0, birds: phase === 'morning' ? 1 : 0, crickets: phase === 'night' && weather === 'clear' ? .6 : 0, indoors: inside }); soundT = 0;
+}
+
+// ---------- each part of the page ----------
+const part = id => parts.find(p => p.id === id), isHome = r => r && r.home;
+const home = name => ROOMS[name] ||= Object.assign(build(HOME), { home: true });
+part('hero').enter = () => show(home('hero'), { fade: !isHome(room), drop: false });
+
+// It starts empty: scrolling brings the furniture in, and takes it out again
+let want = 0, stepAt = 0; const extras = [];
+part('empty').enter = async () => { const r = home('morning'), full = room === ROOMS.hero; base ||= r.items.length; if (room !== r) { await show(r, { fade: !isHome(room) }); if (room !== r) return; if (!full) for (const it of r.items.slice(want, base)) hidden.add(it.id); hold(); } };
+let full = false;
+part('empty').scroll = p => { if (full !== p > .74) { full = !full; $('empty-said').textContent = full ? 'Not for long.' : 'It starts empty.'; } want = Math.round(clamp((p - .2) / .55, 0, 1) * (base || 0)); };
+function furnish() {
+  if (room !== ROOMS.morning || now.id !== 'empty' || t < stepAt) return; const list = room.items.slice(0, base), have = list.filter(i => !hidden.has(i.id)).length; if (have === want) return;
+  const n = Math.ceil(Math.abs(want - have) / 9); stepAt = t + .035;
+  if (have < want) list.filter(i => hidden.has(i.id)).slice(0, n).forEach(i => drop(i.id)); else list.filter(i => !hidden.has(i.id)).slice(-n).forEach(i => { hidden.add(i.id); drops.delete(i.id); }); hold();
+}
+function dropIn(type) {
+  if (!room || room !== ROOMS.morning) return; const n = room.n, spots = []; for (let x = 0; x < n; x++) for (let z = 0; z < n; z++) spots.push([x, z]);
+  spots.sort(() => Math.random() - .5); const vars = LR.CAT[type].vars.length; let it = null;
+  for (let go = 0; go < 2 && !it; go++) { for (const [x, z] of spots) { const c = room.make(type, { x, z, r: LR.CAT[type].kind === 'pet' ? 0 : (Math.random() * 2) | 0, c: (Math.random() * vars) | 0, on: true }); if (room.canPlace(c)) { it = c; break; } } if (!it) while (extras.length) room.remove(extras.shift()); }
+  if (!it) return; room.add(it); extras.push(it.id); relight(); drop(it.id);
+}
+function fillTray() { TRAY.filter(k => LR.CAT[k]).forEach(k => { const b = make('button', { className: 'glass', title: LR.CAT[k].name }, make('img', { alt: '', src: view.thumb({ t: k, c: 0, on: true }) })); b.setAttribute('aria-label', 'Drop in: ' + LR.CAT[k].name); b.onclick = () => dropIn(k); $('tray').append(b); }); view.dropThumbs?.(); }
+
+part('cats').enter = async () => { ROOMS.cats ||= template('loft'); if (await show(ROOMS.cats, { drop: true })) room.items.filter(i => i.t === 'cat').forEach(i => label(i, LR.CATS[i.c].name)); };
+part('record').enter = () => show(home('record'), { fade: !isHome(room) });
+
+// The street, with its garden, its bench and its courtyard finished. Who's out depends on the hour and the rain
+const TOWN = { beds: ['sunflower', 'lavender', 'strawberry'].map(plant => ({ plant, planted: '2026-01-01', water: ['2026-01-01', '2026-01-02', '2026-01-03', '2026-01-04'] })), bench: { stage: 3, color: 'coral', last: null }, court: { picks: [0, 0, 0, 1, 0], last: null } };
+const street = (ph, w) => LRLane.interior(LR, 'street', [], { lit: ph === 'evening' || ph === 'night', town: TOWN, neighbors: LRLane.neighbors({ phase: ph, weather: w, town: TOWN }), residents: [{ place: 'green', c: 0, name: 'Cali' }, { place: 'green', c: 2, name: 'Ramses' }] });
+const buildLane = () => { if (now.id === 'lane') enterLane(); };
+async function enterLane() {
+  const folks = LRLane.neighbors({ phase, weather, town: TOWN }), key = phase + folks.map(f => f.piece || '').join(); if (room?.lane === key) return;
+  const r = new LR.Room(); r.load(street(phase, weather).data); r.lane = key;
+  const before = room?.lane ? new Set(room.items.map(i => i.t + i.x + ',' + i.z)) : null; if (!(await show(r, { fade: !before, drop: !before }))) return;
+  if (before) r.items.filter(i => !before.has(i.t + i.x + ',' + i.z)).forEach(i => drop(i.id)); labels.forEach(l => l.b.remove()); labels = [];
+  r.items.filter(i => i.name && /^lane/.test(i.t)).forEach(i => label(i, i.name));
+}
+part('lane').enter = enterLane;
+
+function pickPlace(key, show = true) { place = key; [...$('places').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.k === key)); if (view && show) enterPlace(); else showStill(); }
+const enterPlace = () => { ROOMS[place] ||= template(place); return show(ROOMS[place], { drop: true }); };
+part('rooms').enter = enterPlace;
+Object.entries(PLACES).forEach(([k, name]) => { const b = make('button', { className: 'glass' }, make('img', { src: `pictures/places/${k}.webp`, alt: '', loading: 'lazy' }), name); b.dataset.k = k; b.onclick = () => pickPlace(k); $('places').append(b); });
+pickPlace(place, false);
+
+part('app').enter = part('facts').enter = away;
+
+// Lights out, one at a time, until one is left
+let lamps = null, off = -1;
+part('end').enter = async () => { await show(home('end'), { fade: true }); off = -1; const r = ROOMS.end; lamps ||= r.items.filter(i => LR.CAT[i.t].light && i.on && i.t !== 'floorlamp'); part('end').scroll(part('end').p || 0); for (const P of view.pets.values()) { P.state = 'nap'; P.timer = 999; P.path = null; } };
+part('end').scroll = p => { if (!view || room !== ROOMS.end || !lamps) return; const n = Math.round(clamp(p / KNOBS.lampsOut, 0, 1) * lamps.length); if (n === off) return; off = n; lamps.forEach((it, i) => { it.on = i >= n; }); relight(); if (heard()) Sound.lampClick(false, 1); };
+
+// ---------- the real app, in the phone ----------
+$('screen').querySelector('button').onclick = e => { const b = e.currentTarget; if (playing) play(record, false); $('screen').prepend(make('iframe', { src: 'app/index.html', title: 'Lofi Rooms', allow: 'autoplay' })); setTimeout(() => b.classList.add('gone'), CALM ? 0 : 700); setTimeout(() => b.remove(), 2200); };
+
+// ---------- the loop ----------
+let last = performance.now(), odd = false, drawn = 0;
+function loop(nowMs) {
+  requestAnimationFrame(loop); if (document.hidden) { last = nowMs; return; } readScroll(); if (!view || !room) { last = nowMs; return; }
+  const quiet = !canvas.classList.contains('live') && nowMs - hiddenAt() > 500; if (quiet) { last = nowMs; return; }
+  const busy = nowMs - scrolledAt < 400 || drops.size || dragging || Math.abs(view.yawGoal - view.yaw) > .004; odd = !odd; if (!busy && odd) return;      // half speed when nothing much is moving
+  const dt = Math.min(.1, (nowMs - last) / 1000); last = nowMs; drawn++; step(dt, true);
+}
+function step(dt, draw) {
+  t += dt;
+  const s = stand(), k = 1 - Math.exp(-dt * 7); at.zoom += (s.zoom - at.zoom) * k; at.shift += (s.shift - at.shift) * k; at.lift += (s.lift - at.lift) * k; view.zoom = view.zoomGoal = at.zoom;
+  view.yawGoal = Math.PI / 4 + turned + (CALM ? 0 : sway * .26 + Math.sin(t * .16) * .05); view.beat = playing ? Sound.beat() : -1;
+  furnish(); fall(); view.frame(dt, t, draw); placeLabels(); listen(dt);
+}
+let hidAt = 0; new MutationObserver(() => { if (!canvas.classList.contains('live')) hidAt = performance.now(); }).observe(canvas, { attributes: true, attributeFilter: ['class'] }); const hiddenAt = () => hidAt;
+
+function fit() { W = innerWidth; H = world.clientHeight; side = W / innerHeight > 1.15; lastTop = -1; if (view) { view.resize(); Object.assign(at, stand()); } placeStill(); hillKey = ''; paintHills(); }
+addEventListener('resize', fit);
+document.addEventListener('visibilitychange', () => { try { document.hidden ? Sound.ctx?.suspend?.() : playing && Sound.ctx?.resume?.(); } catch (e) {} });
+const big = new Set(), pills = new IntersectionObserver(list => { list.forEach(e => e.isIntersecting ? big.add(e.target) : big.delete(e.target)); $('open').classList.toggle('away', big.size > 0); }); [$('hero-open'), $('end-open')].forEach(a => pills.observe(a));
+
+// ---------- fetch the app's own code, then swap the picture for the real room ----------
+const packs = 'bar library lab space mexico europe medieval cave cyber garden cozy seasonal doors homey sugarshack cabin pottery gym observatory campsite minka hygge riad retro70s arcade80s speakeasy saloon viking egypt steampunk treehouse bakery studio sauna'.split(' ').map(n => 'packs/' + n);
+const FILES = ['performance', 'room', 'furniture', 'japan', 'scene', 'screens', 'sound', ...packs, 'lane-street', 'lane'];
+const fetchCode = (name, props = {}) => new Promise((go, no) => { document.head.append(Object.assign(document.createElement('script'), { src: `${KNOBS.app}${name}.js`, async: false, onload: go, onerror: no, ...props })); });
+async function start() {
+  W = innerWidth; H = world.clientHeight; side = W / innerHeight > 1.15; setWeather('rain'); readScroll(); fit(); requestAnimationFrame(loop);
+  await fetchCode('backdrop').catch(() => {}); hillKey = ''; paintHills();
+  try { const g = document.createElement('canvas').getContext('webgl2'); if (!g) throw 'no 3D here'; g.getExtension('WEBGL_lose_context')?.loseContext(); } catch (e) { body.classList.add('flat'); $('tray').hidden = true; return; }
+  const three = new Promise(go => addEventListener('lofi-renderer-ready', go, { once: true })); fetchCode('boot', { type: 'module' }).catch(() => {});
+  await Promise.all(FILES.map(f => fetchCode(f))); await three; await fetchCode('render');
+  const q = LRPerformance.quality; LRPerformance.quality = o => { const r = q(o); r.pixelRatio = Math.max(1, Math.min(r.pixelRatio, Math.sqrt(KNOBS.sharp * 1e6 / (W * H)))); return r; };
+  const v = new LRRender.Renderer(canvas, { sky: setSky, lift: () => at.lift, shift: () => at.shift }); v.reducedMotion = CALM; v.glowOn = true;
+  const vis = v.applyVisibility; v.applyVisibility = function () { vis.call(this); hold(); }; const lit = v.assignLights; v.assignLights = function () { lit.call(this); hold(); };
+  view = v; Object.assign(at, stand()); phase = phaseAt(hour); view.env.phase = phase; view.setPhase(phase, true); setWeather(weather); view.rainK = view.rainGoal = wet() ? 1 : 0; view.applyPhase(1);
+  now.enter?.(); lastTop = -1; await wait(420); still.style.opacity = 0; setTimeout(fillTray, 600); window.lofi = { view, get room() { return room; }, rooms: ROOMS, street, use, show, at, step, drops, hidden, get drawn() { return drawn; } };
+}
+start().catch(e => { console.warn(e); $('tray').hidden = true; });
+}
+</script>
+</body>
+</html>
