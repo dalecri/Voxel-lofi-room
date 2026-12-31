@@ -28,7 +28,9 @@
   }
 
   function create({store,now=()=>new Date(),random=Math.random,onBrew=()=>{},onTallyGoal=()=>{}}){
-    const old=store.get(KEY,{})||{},copy=a=>JSON.parse(JSON.stringify(a));
+    // A short-lived shelf preference once wrote 'few'/'all' into this key; anything
+    // that is not a state object is ignored so a saved home can never brick boot.
+    const raw=store.get(KEY,{}),old=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{},copy=a=>JSON.parse(JSON.stringify(a));
     const state={v:1,next:Number.isSafeInteger(old.next)&&old.next>0?old.next:1,
       mail:Array.isArray(old.mail)?old.mail:[],groceries:Array.isArray(old.groceries)?old.groceries:[],ideas:Array.isArray(old.ideas)?old.ideas:[],
       // Tally lives inside lr.tools, never a separate lr.tally storage key.

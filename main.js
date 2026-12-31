@@ -383,14 +383,21 @@ function startLofiRooms() {
     return thumbs.get(k);
   }
   // Homes that were here before keep every tool on the shelves. A new visitor starts with the room ones and "More tools".
-  if(store.get('lr.tools',null)===null)store.set('lr.tools',store.get('lr.intro',false)?'all':'few');
-  const allTools=()=>store.get('lr.tools','all')==='all';
+  // The shelf preference gets its own key: lr.tools belongs to the room-tools state
+  // object, and writing 'few'/'all' there crashed the next boot. Migrate any legacy
+  // string value out of lr.tools so already-saved homes heal themselves.
+  if(store.get('lr.toolShelf',null)===null){
+    const legacy=store.get('lr.tools',null);
+    if(legacy==='few'||legacy==='all'){store.set('lr.toolShelf',legacy);store.del('lr.tools');}
+    else store.set('lr.toolShelf',store.get('lr.intro',false)?'all':'few');
+  }
+  const allTools=()=>store.get('lr.toolShelf','all')==='all';
   const home = LRHome.createView({
     sheet:codeSheet,dismiss:closeSheets,
     apps:controlApps,
     previewKey:()=>JSON.stringify([meta.current,room.items.map(i=>[i.t,i.c])]),
     preview:p=>{const f=LRLauncher.furniture(p,room.items,CAT);return f?{...f,src:thumbOf(f.id,f.variant)}:null;},
-    art:p=>toolArt(p),allTools:()=>allTools(),showAll:on=>{store.set('lr.tools',on?'all':'few');},
+    art:p=>toolArt(p),allTools:()=>allTools(),showAll:on=>{store.set('lr.toolShelf',on?'all':'few');},
 
     beforeOpen:()=>{clearControlReturn();frenchUI?.close();letters.close();closeSheets();closeCrate();closePhoto();exitCharacter(true);if(rituals.breath.active)stopBreathing();},
     onClose:()=>dockFocus(),
