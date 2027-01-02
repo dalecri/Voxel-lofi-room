@@ -494,3 +494,6 @@ nav.tools{bottom:calc(var(--sab,0px) + 28px)!important}
 nav.tools{width:min(600px,calc(100vw - 40px))!important;padding:7px 10px!important}
 nav.tools button{padding:6px 6px!important}
 nav.tools{width:min(520px,calc(100vw - 56px))!important}
+nav.tools{width:max-content!important;max-width:calc(100vw - 24px)!important;padding:6px 10px!important;gap:2px!important}
+nav.tools button{flex:none!important;flex-direction:row!important;gap:7px!important;min-width:0!important;padding:9px 13px!important}
+nav.tools button span{font-size:14px}
