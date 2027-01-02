@@ -725,6 +725,27 @@ body.night:not(.rf-wide) .brand b {text-shadow:0 2px 4px #15102c8f;}
 body:not(.rf-wide).visiting-lane .brand {padding:0 0 0 3px!important;}
 body:not(.rf-wide) header .brand .savechip {width:36px;height:36px;min-width:36px;flex:none;}
 @media(max-width:360px){body:not(.rf-wide) header .brand {max-width:calc(100vw - 155px);}}
+
+/* Room actions borrow the Bitcount wordmark's plum, lavender and rose.
+   Keep the exact original outline SVGs and the rest of the room palette. */
+:root {
+  --room-action:#6b537e;
+  --room-action-ink:#fff9ff;
+  --room-action-light:#e9bdd66b;
+  --room-action-shadow:#38264030;
+}
+body.night {
+  --room-action:#eae0f4;
+  --room-action-ink:#322741;
+  --room-action-light:#f4d6e7;
+  --room-action-shadow:#16102555;
+}
+:is(.brand .savechip,.dock #bEdit,.rf-primary .rf-ink,.rf-done) {
+  background:var(--room-action)!important;color:var(--room-action-ink)!important;
+  box-shadow:inset 0 1px 0 var(--room-action-light),0 2px 5px var(--room-action-shadow)!important;
+}
+:is(.brand .savechip,.dock #bEdit,.rf-primary .rf-ink,.rf-done) svg {color:inherit;stroke:currentColor;}
+:is(.brand .savechip,.dock #bEdit,.rf-primary .rf-ink,.rf-done):focus-visible {outline:2px solid var(--room-action);outline-offset:3px;}
 </style>
 </head>
 <body class="exploring">
