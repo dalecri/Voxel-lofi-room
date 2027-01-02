@@ -452,3 +452,14 @@ body:not(.rf-wide) :is(.rf-rail, .rf-clock, .rf-now, .rf-primary, .rf-undo, .rf-
   body.rf-wide:not(.exploring) .top-actions{opacity:0;pointer-events:none;visibility:hidden}
 }
 header .chips{margin-left:auto}
+
+/* Same chrome at every size: search + floppy save pinned to the same
+   top-right corner on long PC screens and phones alike. The wide clock
+   sits below the cluster instead of the cluster moving under it. */
+.top-actions{position:fixed;right:16px;top:calc(var(--sat) + 12px);z-index:13;background:var(--glass);border:1px solid var(--glass-edge);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6)}
+header{padding-right:116px}
+@media (min-width:1000px) and (min-height:620px){
+  body.rf-wide .top-actions{right:16px;top:calc(var(--sat) + 12px)}
+  body.rf-wide .rf-clock{top:calc(var(--sat) + 76px)}
+  body.rf-wide:not(.exploring) .top-actions{opacity:1;pointer-events:auto;visibility:visible}
+}
