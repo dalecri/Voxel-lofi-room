@@ -525,28 +525,28 @@
   .widget-destinations a { display: flex; flex-direction: column; gap: 6px; padding: 16px 12px; margin: 8px 0; border: 1px solid var(--line); border-radius: 14px; background: var(--chip); color: var(--ink); text-decoration: none; }
   .widget-destinations a span { font-size: 12px; color: var(--ink-dim); }
 </style>
-<link rel="stylesheet" href="calendar.css?v=20270101-fonts11">
-<link rel="stylesheet" href="friend-cards.css?v=20270101-fonts11">
-<link rel="stylesheet" href="letters.css?v=20270101-fonts11">
-<link rel="stylesheet" href="barnaby.css?v=20270101-fonts11">
-<link rel="stylesheet" href="french.css?v=20270101-fonts11">
-<link rel="stylesheet" href="mood-tracker.css?v=20270101-fonts11">
-<link rel="stylesheet" href="room-tools.css?v=20270101-fonts11">
-<link rel="stylesheet" href="postcard.css?v=20270101-fonts11">
-<link rel="stylesheet" href="focus-garden.css?v=20270101-fonts11">
-<link rel="stylesheet" href="dashboard.css?v=20270101-fonts11">
-<link rel="stylesheet" href="home.css?v=20270101-fonts11">
-<link rel="stylesheet" href="notepad.css?v=20270101-fonts11">
-<link rel="stylesheet" href="room-qr.css?v=20270101-fonts11">
-<link rel="stylesheet" href="digest.css?v=20270101-fonts11">
-<link rel="stylesheet" href="tools.css?v=20270101-fonts11">
-<link rel="stylesheet" href="clean.css?v=20270101-fonts11">
-<link rel="stylesheet" href="lane.css?v=20270101-fonts11">
-<link rel="stylesheet" href="nav.css?v=20270101-fonts11">
-<link rel="stylesheet" href="home-tab.css?v=20270101-fonts11">
+<link rel="stylesheet" href="calendar.css?v=20270101-fonts12">
+<link rel="stylesheet" href="friend-cards.css?v=20270101-fonts12">
+<link rel="stylesheet" href="letters.css?v=20270101-fonts12">
+<link rel="stylesheet" href="barnaby.css?v=20270101-fonts12">
+<link rel="stylesheet" href="french.css?v=20270101-fonts12">
+<link rel="stylesheet" href="mood-tracker.css?v=20270101-fonts12">
+<link rel="stylesheet" href="room-tools.css?v=20270101-fonts12">
+<link rel="stylesheet" href="postcard.css?v=20270101-fonts12">
+<link rel="stylesheet" href="focus-garden.css?v=20270101-fonts12">
+<link rel="stylesheet" href="dashboard.css?v=20270101-fonts12">
+<link rel="stylesheet" href="home.css?v=20270101-fonts12">
+<link rel="stylesheet" href="notepad.css?v=20270101-fonts12">
+<link rel="stylesheet" href="room-qr.css?v=20270101-fonts12">
+<link rel="stylesheet" href="digest.css?v=20270101-fonts12">
+<link rel="stylesheet" href="tools.css?v=20270101-fonts12">
+<link rel="stylesheet" href="clean.css?v=20270101-fonts12">
+<link rel="stylesheet" href="lane.css?v=20270101-fonts12">
+<link rel="stylesheet" href="nav.css?v=20270101-fonts12">
+<link rel="stylesheet" href="home-tab.css?v=20270101-fonts12">
 <!-- UI refresh (design 3a, Dec 2026): one frosted material, serif titles, left rail on wide screens. Loaded last. -->
-<link rel="stylesheet" href="refresh.css?v=20270101-fonts11">
-<link rel="stylesheet" href="polish.css?v=20270101-fonts11">
+<link rel="stylesheet" href="refresh.css?v=20270101-fonts12">
+<link rel="stylesheet" href="polish.css?v=20270101-fonts12">
 <style id="pixel-ui">
 /* APP STYLE GUIDE · Lofi Rooms
    A room first, interface second. Rounded, softly lit control families;
@@ -758,7 +758,7 @@ body.night {
 <div id="driftfx"></div>
 
 <header>
-  <div class="brand panel"><button id="brand" aria-label="Rename this room"><b id="roomName">Lofi Rooms</b></button><button type="button" id="disc" aria-haspopup="dialog" aria-controls="cozyMoments" aria-expanded="false">0 cozy moments</button><button class="chip" id="bTime" aria-label="Time of day">
+  <div class="brand panel"><button id="brand" aria-label="Rename this room"><b id="roomName">Lofi Rooms</b></button><button class="chip savechip" id="bSave" aria-label="Save" title="Save" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l5 5v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M8 3v5h8V3"/><rect x="8" y="14" width="8" height="7"/></svg><span>Save</span></button><button type="button" id="disc" aria-haspopup="dialog" aria-controls="cozyMoments" aria-expanded="false">0 cozy moments</button><button class="chip" id="bTime" aria-label="Time of day">
       <svg class="sunI" viewBox="0 0 24 24" fill="currentColor"><rect x="8" y="8" width="8" height="8" rx="1.5"/><rect x="11" y="2" width="2" height="3" rx="1"/><rect x="11" y="19" width="2" height="3" rx="1"/><rect x="2" y="11" width="3" height="2" rx="1"/><rect x="19" y="11" width="3" height="2" rx="1"/><rect x="4.5" y="4.5" width="2.5" height="2.5" rx="1"/><rect x="17" y="17" width="2.5" height="2.5" rx="1"/><rect x="17" y="4.5" width="2.5" height="2.5" rx="1"/><rect x="4.5" y="17" width="2.5" height="2.5" rx="1"/></svg>
       <svg class="moon" viewBox="0 0 24 24" fill="#c8d0ff"><path d="M15 3a9 9 0 1 0 6 15.5A8 8 0 0 1 15 3z"/></svg>
     </button></div>
@@ -772,7 +772,7 @@ body.night {
     <button class="chip" id="bSurprise" title="Surprise room" aria-label="Surprise room"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5" fill="#ffffff" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="8.5" r="1.6" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.6" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.6" fill="currentColor"/></svg><span>Surprise</span></button>
     <button class="chip" id="bShare" title="Photo and share" aria-label="Photo and share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
   </div>
-<div class="top-actions panel"><div id="roomSearchControl"></div><button class="chip savechip" id="bSave" aria-label="Save" title="Save" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l5 5v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M8 3v5h8V3"/><rect x="8" y="14" width="8" height="7"/></svg><span>Save</span></button></div>
+<div class="top-actions panel"><div id="roomSearchControl"></div></div>
 </header>
 
 

@@ -467,3 +467,12 @@ header{padding-right:116px}
 .top-actions #bSearch{width:44px;height:44px;background:none!important;border:0!important;box-shadow:none!important}
 .top-actions #bSave{width:44px;height:44px;background:none!important;border:0!important;box-shadow:none!important;color:inherit!important}
 body.night .rf-clock,body.night .rf-clock b,body.night .rf-clock small,body.night .rf-clock .rf-day,body.night .rf-now,body.night .rf-now *,body.night .brand b,body.night .rooms-name{color:#ffd98a!important;text-shadow:0 0 12px rgba(255,190,90,.45)}
+
+.brand{display:flex;align-items:center;gap:6px}
+.brand #bSave{width:38px;height:38px;flex:none;background:none!important;border:0!important;box-shadow:none!important;color:inherit!important;padding:0!important;margin:0!important}
+.brand #bSave[hidden]{display:none}
+.brand #bSave svg{width:21px;height:21px}
+.brand #bSave span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:999px){.brand b{font-size:26.4px}}
+nav.tools{display:flex;flex-wrap:nowrap;align-items:center}
+nav.tools button{flex:none}
