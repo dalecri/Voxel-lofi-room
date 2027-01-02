@@ -291,38 +291,6 @@ function startLofiRooms() {
   }
 
   const controlApps=()=>LRLauncher.destinations(CAT,widgets,files.custom,LRDashboard.destinations).filter(p=>!['rooms','moments','settings','breathing'].includes(p.id)).map(p=>['ideas','whiteboard','mailbox'].includes(p.id)?{...p,inNotebook:true}:p);   // Keep Notes visible; the other writing tools also live in Notebook.
-  // A device-private destination ID, resolved from the same directory as Control Centre.
-  const APP_SHORTCUT_KEY='lr.appShortcut';
-  const shortcutApp=()=>{const id=store.get(APP_SHORTCUT_KEY,null);return controlApps().find(p=>p.id===id);};
-  function updateAppShortcut(){
-    const b=$('#bAppShortcut'),p=shortcutApp();
-    b.replaceChildren();
-    $('#bEditAppShortcut').hidden=!p;
-    if(p){const icon=document.createElement(p.iconSrc?'img':'span');if(p.iconSrc){icon.src=p.iconSrc;icon.alt='';icon.className='mail-access-icon';}else icon.textContent=p.icon || '↗';icon.setAttribute('aria-hidden','true');b.appendChild(icon);}
-    else b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
-    b.title=p?`Open ${p.label}. Change in Control Centre.`:'Choose room shortcut';
-    b.setAttribute('aria-label',p?'Open '+p.label:'Choose room shortcut');
-  }
-  function appShortcutSheet(){
-    codeSheet('Room shortcut','Choose an app for the button above the paw. Change it here in Control Centre anytime. Just yours, on this device.',h=>{
-      const search=h('input','dashboard-search');search.type='search';search.placeholder='Find a tool or app';search.setAttribute('aria-label','Find a shortcut app');
-      const grid=h('div','launcher-grid'),empty=h('p','muted');
-      const draw=()=>{grid.replaceChildren();const q=search.value.trim().toLocaleLowerCase(),selected=store.get(APP_SHORTCUT_KEY,null),rows=controlApps().filter(p=>p.label.toLocaleLowerCase().includes(q));empty.textContent=rows.length?'':'No matching apps.';
-        for(const p of rows){const b=document.createElement('button');b.type='button';b.className='launcher-tile';b.dataset.shortcut=p.id;b.setAttribute('aria-pressed',String(p.id===selected));
-          const icon=document.createElement('span');icon.className='launcher-icon';icon.textContent=p.icon || '↗';icon.setAttribute('aria-hidden','true');if(p.iconSrc){const art=document.createElement('img');art.src=p.iconSrc;art.alt='';art.className='mail-access-icon';icon.replaceChildren(art);}const name=document.createElement('b');name.textContent=p.label;b.append(icon,name);
-          b.onclick=()=>{store.set(APP_SHORTCUT_KEY,p.id);updateAppShortcut();closeSheets();$('#bAppShortcut').focus({preventScroll:true});toast(`<span>Shortcut set to ${esc(p.label)}</span>`,1800,true);};grid.appendChild(b);
-        }
-      };search.oninput=draw;draw();
-      const clear=h('button','chipbtn','Clear shortcut');clear.onclick=()=>{store.del(APP_SHORTCUT_KEY);updateAppShortcut();closeSheets();$('#bAppShortcut').focus({preventScroll:true});};
-    });
-  }
-  $('#bAppShortcut').onclick=()=>{
-    updateAppShortcut();const p=shortcutApp();if(!p){appShortcutSheet();return;}
-    home.close(false);letters.close();closeSheets();closeCrate();closePhoto();exitCharacter(true);launchTool(p);
-  };
-  $('#bEditAppShortcut').onclick=appShortcutSheet;
-  updateAppShortcut();
-  window.addEventListener('storage',e=>{if(!e.key || [APP_SHORTCUT_KEY,'lr.portals'].includes(e.key))updateAppShortcut();});
   // Return navigation exists only for the lifetime of an app launched from Home.
   let controlReturn=null;
   function unmountControlReturn(state){
@@ -978,7 +946,7 @@ function startLofiRooms() {
     const hints = { add: 'Add (1)', move: 'Move (2)', turn: 'Turn (3, or R over a piece)', paint: 'Paint (4)', remove: 'Remove (5, or Delete over a piece)', pick: 'Pick (6, or I over a piece)' };
     document.querySelectorAll('.tools [data-tool]').forEach(b => { b.title = hints[b.dataset.tool]; });
     document.querySelector('.tools [data-mode]').title = 'Done (Esc)';
-    const chip = { bTime: 'Time of day', bLane:'The Lane', bSettings:'Settings (,)', bUndo: 'Undo (Ctrl+Z)', bRedo: 'Redo (Ctrl+Shift+Z)', bWalls: 'Hide walls (W)', bShare: 'Photo and share', bMenu: 'Menu (H)', bCharacter: 'Character view (C)', bEdit: 'Decorate (X)', bSurprise: 'Surprise room (G)' };
+    const chip = { bTime: 'Time of day', bLane:'The Lane', bSettings:'Settings (,)', bUndo: 'Undo (Ctrl+Z)', bRedo: 'Redo (Ctrl+Shift+Z)', bWalls: 'Hide walls (W)', bShare: 'Photo and share', bMenu: 'Menu (H)', bEdit: 'Decorate (X)', bSurprise: 'Surprise room (G)' };
     for (const id in chip) { const el = document.getElementById(id); if (el) el.title = chip[id]; }
   }
 
@@ -1384,32 +1352,10 @@ function startLofiRooms() {
   const held = new Set();let characterTipShown=false, characterIsometric=false;
   window.addEventListener('keyup',e=>{held.delete(e.key.length===1?e.key.toLowerCase():e.key);});
   window.addEventListener('blur',()=>held.clear());
-  function enterCharacter(at){
-    if(!view.enterCharacterView(at,characterIsometric)){Sound.nope();toast('<span>Leave a little floor space for your character to walk.</span>',1800);return false;}
-    document.body.classList.add('charactercam');$('#characterName').textContent=companion.name;updateCharacterControls();Sound.turn();haptic(8);held.clear();
-    if(!characterTipShown){characterTipShown=true;toast(`<span>${characterIsometric?'Tap the floor to walk, or use the arrows or WASD. Drag to rotate the room.':FINE?'Drag to look around, click the floor to walk, or use WASD. Click things to use them.':'Drag to look around, tap the floor to walk, and tap things to use them.'}</span>`,3600);}
-    discover('catseye');return true;
-  }
+  function enterCharacter(){return false;} // character / first-person view removed Jan 2027
   function exitCharacter(quiet){
     if(!view.fp)return;view.exitCharacterView();held.clear();document.body.classList.remove('charactercam');if(!quiet)Sound.turn();
   }
-  $('#bCharacter').onclick=()=>{if(view.fp)exitCharacter();else enterCharacter();};
-  $('#characterExit').onclick=()=>exitCharacter();
-  function updateCharacterControls(){
-    $('#characterPerspective').textContent=characterIsometric?'First person':'Isometric';
-    $('#characterPerspective').setAttribute('aria-label',characterIsometric?'Switch to first-person view':'Control in isometric view');
-    $('#characterDirections').hidden=!characterIsometric;
-  }
-  $('#characterPerspective').onclick=()=>{
-    characterIsometric=!characterIsometric;held.clear();view.setCharacterPerspective(characterIsometric);updateCharacterControls();
-    if(characterIsometric)toast('<span>Tap the floor to walk, or use the arrows or WASD. Drag to rotate the room.</span>',3200);
-    activity.wake();
-  };
-  document.querySelectorAll('#characterDirections button').forEach(button=>{
-    button.addEventListener('pointerdown',e=>{e.preventDefault();button.setPointerCapture(e.pointerId);held.add(button.dataset.key);activity.wake();});
-    const release=()=>held.delete(button.dataset.key);
-    button.addEventListener('pointerup',release);button.addEventListener('pointercancel',release);button.addEventListener('lostpointercapture',release);
-  });
   const catName = it => it.name || (CATS[it.c] || CATS[0]).name;
   // mischief: now and then a cat wanders over and knocks something off a table
   function mischief() {
@@ -2016,7 +1962,7 @@ function startLofiRooms() {
       if (key === 'q') { if(view.fp.isometric)view.yawGoal+=Math.PI/2;else view.fp.look += 0.35; return; }
       if (key === 'e') { if(view.fp.isometric)view.yawGoal-=Math.PI/2;else view.fp.look -= 0.35; return; }
       if (key === 'Escape' || key === 'c') { exitCharacter(); return; }
-    } else if (key === 'c' && state.mode === 'explore') { enterCharacter(); return; }
+    }
     const trayOpen = tray.classList.contains('open');
     const keys = { 1: 'add', 2: 'move', 3: 'turn', 4: 'paint', 5: 'remove', 6: 'pick' };
     if (keys[key]) { if (state.mode === 'explore') setMode('edit', true); document.querySelector(`.tools [data-tool="${keys[key]}"]`).click(); }

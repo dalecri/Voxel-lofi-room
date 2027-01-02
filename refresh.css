@@ -437,3 +437,18 @@ body:not(.rf-wide) :is(.rf-rail, .rf-clock, .rf-now, .rf-primary, .rf-undo, .rf-
 .today-clock,.today-date,.today-condition,.garden-clock{font-family:'Bitcount Ink','IBM Plex Sans',system-ui,sans-serif}
 .rf-clock b,.rf-clock small,.rf-clock .rf-day{font-family:'Bitcount Ink','IBM Plex Sans',system-ui,sans-serif}
 .rf-now,.rf-now *,.rf-now button,.rf-now-open{font-family:'Bitcount Ink','IBM Plex Sans',system-ui,sans-serif!important}
+
+/* Jan 2027 cleanup: search + floppy save in the top-right cluster;
+   eye (hide walls) lives in the edit tools; no character view, no room shortcut. */
+.top-actions{display:flex;align-items:center;gap:2px;padding:4px;border-radius:24px}
+.top-actions #bSearch{width:40px;height:40px;border-radius:20px;background:transparent;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.top-actions #bSave{width:40px;height:40px;border-radius:20px;background:var(--hub-coral,#c4563a);color:#fff}
+.top-actions #bSave[hidden]{display:none}
+.top-actions #bSave svg{width:20px;height:20px}
+.top-actions #bSave span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tools #bWalls.on{background:var(--ink);color:var(--on-ink)}
+@media (min-width:1000px) and (min-height:620px){
+  body.rf-wide .top-actions{position:fixed;right:var(--edge);top:calc(var(--sat) + var(--edge) + 86px);z-index:11;background:var(--glass);border:1px solid var(--glass-edge);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6)}
+  body.rf-wide:not(.exploring) .top-actions{opacity:0;pointer-events:none;visibility:hidden}
+}
+header .chips{margin-left:auto}
