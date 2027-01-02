@@ -499,3 +499,7 @@ nav.tools button{flex:none!important;flex-direction:row!important;gap:7px!import
 nav.tools button span{font-size:14px}
 nav.tools{height:64px!important;align-items:center!important;padding:6px!important}
 nav.tools button{height:52px!important}
+nav.tools{height:56px!important;padding:5px!important}
+nav.tools button{height:46px!important;padding:7px 11px!important}
+nav.tools button span{font-size:13px}
+nav.tools button svg{width:19px;height:19px}
