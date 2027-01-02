@@ -508,3 +508,4 @@ nav.tools{transform:translateX(-50%) scale(1)!important}
 .explorebar.dock{zoom:.95}
 .explorebar.dock{zoom:1;height:60px!important;padding:6px!important;align-items:center}
 .explorebar.dock .dock-tab{height:48px!important}
+.today-date,.today-clock{font-family:'Bitcount Ink','IBM Plex Sans',system-ui,sans-serif!important}
