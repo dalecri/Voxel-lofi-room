@@ -504,3 +504,5 @@ nav.tools button{height:46px!important;padding:7px 11px!important}
 nav.tools button span{font-size:13px}
 nav.tools button svg{width:19px;height:19px}
 nav.tools{transform:translateX(-50%) scale(.95)!important;transform-origin:bottom center}
+nav.tools{transform:translateX(-50%) scale(1)!important}
+.explorebar.dock{transform:translateX(-50%) scale(.95);transform-origin:bottom center}
