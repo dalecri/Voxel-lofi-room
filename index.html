@@ -547,6 +547,206 @@
 <!-- UI refresh (design 3a, Dec 2026): one frosted material, serif titles, left rail on wide screens. Loaded last. -->
 <link rel="stylesheet" href="refresh.css?v=20270101-fonts3">
 <link rel="stylesheet" href="polish.css?v=20270101-fonts3">
+<style id="pixel-ui">
+/* APP STYLE GUIDE · Lofi Rooms
+   A room first, interface second. Rounded, softly lit control families;
+   pixel art for the world, original outline icons and expressive type for room names and time only.
+   No new navigation, data, or behavior. */
+:root {
+  --pixel: 'Bitcount Ink', 'VT323', monospace;
+  --font: 'IBM Plex Sans',system-ui,sans-serif;
+  --display: var(--font);
+  --serif: var(--font);
+  --ink:#3b2a25; --ink-dim:#695047; --ink-3:#786257; --ink-off:#a18d7e;
+  --line:#dac8b9; --chip:#f0e3d7; --hover:#f3e4d5; --on-ink:#fffaf4;
+  --panel-solid:#fffaf4; --panel:rgba(255,250,244,.9);
+  --glass:rgba(255,250,244,.9);--glass-strong:rgba(255,250,244,.95);--glass-modal:#fffaf4;
+  --glass-edge:rgba(117,84,65,.23);--glass-shine:#fffdf9;--glass-drop:rgba(70,43,29,.25);
+  --tile:#fbf0e6;--tile-on:#ecd6c5;
+  --accent:#b44d34;--danger:#a43c30;--hub-coral:#b44d34;--hub-coral-ink:#fffaf4;
+  --primary:#b44d34;--primary-ink:#fffaf4;
+  --pick:#3b2a25;--pick-ink:#fffaf4;
+  --shadow:inset 0 1px 0 var(--glass-shine),0 2px 3px rgba(68,46,32,.09),0 10px 24px -13px var(--glass-drop);
+  --key-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 2px 5px rgba(71,37,24,.19);
+  --control-radius:999px; --panel-radius:26px; --card-radius:20px;
+}
+body.night {
+  --ink:#efe8f6;--ink-dim:#c9bed7;--ink-3:#b6a8c5;--ink-off:#877c98;
+  --line:#514560;--chip:#3e354e;--hover:#493d5a;--on-ink:#262342;
+  --panel-solid:#262342;--panel:rgba(38,35,66,.9);
+  --glass:rgba(38,35,66,.9);--glass-strong:rgba(38,35,66,.96);--glass-modal:#2d294a;
+  --glass-edge:#5a4f70;--glass-shine:#514461;--glass-drop:rgba(9,7,22,.7);
+  --tile:#39334f;--tile-on:#4d405a;
+  --accent:#f0ab8a;--danger:#ffae9b;--hub-coral:#f0ab8a;--hub-coral-ink:#27213a;
+  --primary:#f0ab8a;--primary-ink:#27213a;
+  --pick:#e8dff1;--pick-ink:#28233d;
+  --key-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 2px 6px rgba(10,8,23,.4);
+}
+/* A thin, warm edge, diffuse shadow and readable translucent material. */
+.panel,.rf-glass,#tray,.toast,#intro .card0,#photo .photo-bar,#filming .film-pill,
+.sheet .body:not([data-tool]),#sheetBody[data-hub] {
+  border:1px solid var(--glass-edge);
+  box-shadow:var(--shadow);
+  -webkit-backdrop-filter:blur(15px) saturate(1.16);
+  backdrop-filter:blur(15px) saturate(1.16);
+}
+:is(.brand,header .chips,.explorebar.dock,.tools,.rf-rail,.rf-primary,.rf-undo,.rf-now,.rf-place,.toast:not(.daily)), 
+body.rf-wide .rot,body.rf-wide:not(.exploring) .rot,body:not(.rf-wide) .rot {
+  border-radius:var(--control-radius)!important;
+  border-color:var(--glass-edge);
+  box-shadow:var(--shadow);
+}
+body.rf-wide .rot,body.rf-wide:not(.exploring) .rot,body:not(.rf-wide) .rot {background:var(--glass);-webkit-backdrop-filter:blur(15px) saturate(1.16);backdrop-filter:blur(15px) saturate(1.16);}
+#tray,#intro .card0,.rf-rooms,.toast.daily,.sheet .body,body.rf-wide .sheet .body,body.rf-wide #sheetBody[data-hub] {border-radius:var(--panel-radius)!important;}
+body.rf-wide .brand {background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}
+body.rf-wide .brand b {text-shadow:0 2px 5px rgba(56,35,25,.16);}
+body.night.rf-wide .brand b {text-shadow:0 2px 5px #100d26;}
+body.rf-wide .sheet .body:not([data-tool]):not(:has(.drift-reader,.future-mail,#lettersView)),body.rf-wide #sheetBody[data-hub] {background:var(--glass-strong);}
+#intro .card0 {background:var(--glass-modal);}
+#intro {backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);}
+.rf-rooms {background:var(--glass-strong);border:1px solid var(--glass-edge);box-shadow:var(--shadow);}
+.hud {border-radius:999px;background:var(--glass);border:1px solid var(--glass-edge);}
+#tray {background:var(--glass-strong);}
+:is(.intro-room .intro-art,.home-tab-room .home-tab-thumb,.rf-thumb,.card .art,#sheetBody .new-room .card .art,.swatch canvas) {border-radius:var(--card-radius)!important;}
+.intro-room.on .intro-art,.home-tab-room.is-here .home-tab-thumb {outline:2px solid var(--accent);outline-offset:-2px;box-shadow:0 0 0 2px var(--panel-solid),0 0 0 4px var(--accent);}
+#intro .intro-head img {border-radius:18px;}
+/* One type system. The dotted face belongs to the room identity/clock. */
+.brand b,.rooms-views .rooms-name,.rf-clock b,.rf-clock small,.rf-clock .rf-day,.today-clock,.today-date,.today-condition,.garden-clock {font-family:var(--pixel)!important;letter-spacing:0;}
+#intro h1,#no3d h1,#sheetBody[data-hub] .hub-title,.rf-insp-head h2,.rf-rooms h2,
+.home-tab-hello,#cozyMoments h2,#crate h3 {font-family:var(--font)!important;font-weight:600!important;letter-spacing:-.025em;}
+#intro h1 {font-size:36px;}
+#sheetBody[data-hub] .hub-title,.rf-insp-head h2,.rf-rooms h2 {font-size:27px;}
+#sheetBody:not([data-hub]) > h2:first-of-type,#sheetBody .app-sheet-heading h2,#sheetBody .home-sheet-title h2 {font:600 27px/1.2 var(--font)!important;letter-spacing:-.025em;}
+:is(.rf-primary button,.rf-done,#introGo,#introEmpty,#introRestore,.tools span,.dock .dock-tab,.rf-rail-item,.rf-tab,.tab,.chipbtn,.swatch span) {font-family:var(--font);font-weight:600;letter-spacing:0;}
+.rf-primary button,#introGo {font-size:15px!important;line-height:1.15;}
+.rf-done{font-size:14px!important;min-height:44px;}
+.intro-room b,.home-tab-room > b {font-size:14px;line-height:1.25;}
+/* Controls are soft pills or circles, with one filled priority action. */
+:is(.rf-ink,.rf-done,.rf-primary button,.rf-rail-item,.rf-undo button,.rf-now-play,
+.rf-now-open,.rf-tab,.tools button,.dock .dock-tab,.tab,.chipbtn,.traychip,.savechip,
+header .chip,#introGo,#introEmpty,#introRestore,#photo .photo-bar > button,#photo .photo-bar > a,
+#filming button,.primary,.home-app-add,.keep-go,.keep-no,#no3d button,#sheetBody[data-hub] .hub-row,
+#sheetBody[data-hub] .hub-card > button,#sheetBody[data-hub="lane"] .lane > .lane-wind) {border-radius:var(--control-radius)!important;}
+:is(.rf-ink,.rf-done,#introGo,.dock #bEdit,.photo-invite,.keep-go) {
+  background:var(--primary)!important;color:var(--primary-ink)!important;border:0!important;
+  box-shadow:var(--key-shadow)!important;
+}
+.dock #bEdit {border:4px solid var(--panel-solid)!important;}
+.rf-primary .rf-ghost {background:transparent;color:var(--ink);}
+.rf-primary .rf-ghost:hover {background:var(--hover);}
+.rf-primary .rf-ink {min-height:48px;}
+:is(.rf-rail-item.on,.dock .dock-tab[aria-current="page"],.tools button.on,.rf-tab.on,.tab.on,.chipbtn.on,
+.settings-tool-theme .chipbtn[aria-checked=true],#sheetBody .settings-time .chipbtn[aria-checked=true]) {
+  background:var(--pick)!important;color:var(--pick-ink)!important;box-shadow:none;
+}
+body.rf-wide #tray .tabs .tab.on,body.rf-wide #tray .tabs.rail .tab.icon.on {background:var(--pick)!important;color:var(--pick-ink)!important;}
+#tray .row .swatch,body.rf-wide #tray .row .swatch {border-radius:18px!important;border:1px solid var(--line);}
+#tray .row .swatch.on,body.rf-wide #tray .row .swatch.on {background:var(--tile-on)!important;color:var(--ink)!important;box-shadow:inset 0 0 0 2px var(--accent)!important;}
+#tray .row .swatch.on span {color:var(--ink)!important;}
+:is(.rf-rail-item,.dock .dock-tab,.tools button,.rf-ghost,.rot button,.rf-undo button,.rf-now-play):not(.on):not([aria-current=page]):hover {background:var(--hover);}
+header .chip,header .chip:is(#bUndo,#bRedo,#bSurprise,#bShare),body.rf-wide .rot button,body:not(.rf-wide) .rot button,.rf-undo button {width:44px;height:44px;border-radius:50%!important;}
+.rf-now-play {width:44px;height:44px;border-radius:50%!important;}
+body.rf-wide .rot button,body:not(.rf-wide) .rot button {background:transparent;border:0;box-shadow:none;}
+body.rf-wide .rot #bWalls.on,body:not(.rf-wide) .rot #bWalls.on {background:var(--pick)!important;color:var(--pick-ink)!important;}
+:is(.rf-primary button,.rf-done,.rf-rail-item,.dock .dock-tab,.tools button,.chipbtn,.tab,#introGo,.swatch) {
+  transition:background .16s ease,color .16s ease,box-shadow .16s ease,scale .16s cubic-bezier(.2,.8,.2,1);
+}
+:is(.rf-primary button,.rf-done,.rf-rail-item,.dock .dock-tab,.tools button,.chipbtn,.tab,#introGo,.swatch):active:not(:disabled) {scale:.96;}
+:is(.rf-primary button,.rf-done,.rf-rail-item,.dock .dock-tab,.tools button,.chipbtn,.tab,#introGo,.swatch,.rot button,.rf-undo button):focus-visible {outline:2px solid var(--accent);outline-offset:2px;}
+#furnitureSearch,body.rf-wide #furnitureSearch,.rf-paste,.atlas-search input {
+  border-radius:999px!important;border:1px solid var(--line)!important;
+  box-shadow:inset 0 1px 2px rgba(35,24,27,.06);font-size:15px;
+}
+#furnitureSearch:focus {outline:2px solid var(--accent);outline-offset:0;}
+body.rf-wide #furnitureSearch{height:44px;}
+#tray .tabs .tab,body.rf-wide #tray .tabs .tab,body.rf-wide #tray .tabs.rail .tab.icon {border-radius:999px!important;min-height:40px;padding-inline:12px;line-height:1.2;}
+#tray .tabs.rail .tab.icon{min-width:44px;min-height:44px;padding-inline:6px;}
+body.rf-wide #tray .tabs.rail .tab.icon{padding-inline:12px;min-width:0;min-height:36px;}
+body.rf-wide #tray .tabs .tab {font-size:14px;}
+/* Labels in smaller navigation stay comfortably legible without displacing the room. */
+.rf-rail-item{font-size:13px;}
+.tools span,.dock .dock-tab span {font-size:13px;}
+body.rf-wide .rf-now-copy b{font-size:14px;}
+body.rf-wide .rf-now-copy small{font-size:12px;}
+#sheetBody[data-hub="settings"] #menu-settings .toggle:not(.settings-action) i {border-radius:999px;}
+#sheetBody[data-hub="settings"] #menu-settings .toggle:not(.settings-action) i::after {border-radius:50%;}
+#sheetBody[data-hub="settings"] #menu-settings .toggle.on:not(.settings-action) i {background:var(--accent);}
+#sheetBody[data-hub="lane"] .hub-card > p,#sheetBody[data-hub="lane"] .hub-card .lane-todo,#sheetBody[data-hub="today"] .hub-row-lane,#sheetBody[data-hub="today"] .hub-row-lane small {color:var(--hub-coral-ink);}
+#sheetBody[data-tool] {--pick:var(--ps-dark,var(--ink));--pick-ink:var(--ps-on-dark,var(--panel-solid));}
+#sheetBody[data-tool] .app-sheet-heading h2{font-size:clamp(19px,5vw,26px)!important;overflow-wrap:anywhere;}
+@media(max-width:560px){
+  #intro h1{font-size:30px;}
+  .brand b{font-size:22px;}
+  .dock .dock-tab span,.tools span{font-size:12px;}
+  #introGo{font-size:14px!important;padding-inline:20px;}
+  #introRestore,#introEmpty{padding-inline:8px;font-size:13px;}
+  header .chips{gap:2px;padding:4px;}
+}
+@media(max-width:360px){
+  .tools span,.dock .dock-tab span{font-size:11px;}
+  .brand b{font-size:20px;}
+  #introGo{padding-inline:14px;}
+}
+@media(prefers-reduced-transparency:reduce){
+  .panel,.rf-glass,#tray,.sheet .body:not([data-tool]),#sheetBody[data-hub],.rf-rooms,.toast,.rot,.hud{
+    background:var(--panel-solid)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  }
+  body.rf-wide .brand{background:none!important;}
+}
+@media(prefers-reduced-motion:reduce){
+  :is(.rf-primary button,.rf-done,.rf-rail-item,.dock .dock-tab,.tools button,.chipbtn,.tab,#introGo,.swatch){transition:none!important;}
+  :is(.rf-primary button,.rf-done,.rf-rail-item,.dock .dock-tab,.tools button,.chipbtn,.tab,#introGo,.swatch):active{scale:1;}
+}
+
+/* Keep search hints legible on phones as well as wide screens. */
+#furnitureSearch::placeholder, .rf-paste input::placeholder {color:var(--ink-3)!important;opacity:1;}
+
+/* The room name and top-right actions rest directly on the scene. No permanent
+   frosted card or capsule here. The buttons keep their full-size touch targets. */
+header .brand, header .chips, body.rf-wide.rf-editing .rf-undo {
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  border-radius:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+header .chips {gap:2px;padding:0!important;align-items:center;}
+header .chips .chip, body.rf-wide.rf-editing .rf-undo button {
+  background:transparent!important;border:0!important;box-shadow:none!important;color:var(--ink);
+  min-width:44px;min-height:44px;
+}
+header .chips .chip:focus-visible,body.rf-wide.rf-editing .rf-undo button:focus-visible,#brand:focus-visible {outline:2px solid var(--accent);outline-offset:2px;}
+@media(hover:hover) {
+  header .chips .chip:hover,body.rf-wide.rf-editing .rf-undo button:not(:disabled):hover {background:var(--hover)!important;}
+}
+body.rf-wide.rf-editing .rf-undo {padding:0;gap:2px;}
+body.rf-wide.rf-editing .rf-undo button.rf-empty {color:var(--ink-off);}
+body:not(.rf-wide) header .brand,body:not(.rf-wide) header .brand:not(:has(.savechip:not([hidden]))) {padding:0 0 0 3px!important;min-height:44px;max-width:min(280px,calc(100vw - 138px));}
+body:not(.rf-wide) #brand {min-height:44px;display:flex;align-items:center;}
+body:not(.rf-wide) .brand b {font-size:clamp(20px,5.6vw,26px);line-height:1.2;padding-bottom:0;max-width:100%;text-shadow:0 1px 4px #fff6e45c;}
+body.night:not(.rf-wide) .brand b {text-shadow:0 2px 4px #15102c8f;}
+body:not(.rf-wide).visiting-lane .brand {padding:0 0 0 3px!important;}
+body:not(.rf-wide) header .brand .savechip {width:36px;height:36px;min-width:36px;flex:none;}
+@media(max-width:360px){body:not(.rf-wide) header .brand {max-width:calc(100vw - 155px);}}
+
+/* Room actions borrow the Bitcount wordmark's plum, lavender and rose.
+   Keep the exact original outline SVGs and the rest of the room palette. */
+:root {
+  --room-action:#6b537e;
+  --room-action-ink:#fff9ff;
+  --room-action-light:#e9bdd66b;
+  --room-action-shadow:#38264030;
+}
+body.night {
+  --room-action:#eae0f4;
+  --room-action-ink:#322741;
+  --room-action-light:#f4d6e7;
+  --room-action-shadow:#16102555;
+}
+:is(.brand .savechip,.dock #bEdit,.rf-primary .rf-ink,.rf-done) {
+  background:var(--room-action)!important;color:var(--room-action-ink)!important;
+  box-shadow:inset 0 1px 0 var(--room-action-light),0 2px 5px var(--room-action-shadow)!important;
+}
+:is(.brand .savechip,.dock #bEdit,.rf-primary .rf-ink,.rf-done) svg {color:inherit;stroke:currentColor;}
+:is(.brand .savechip,.dock #bEdit,.rf-primary .rf-ink,.rf-done):focus-visible {outline:2px solid var(--room-action);outline-offset:3px;}
+</style>
 </head>
 <body class="exploring">
 <div id="bg"></div>
