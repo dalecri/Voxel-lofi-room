@@ -476,3 +476,5 @@ body.night .rf-clock,body.night .rf-clock b,body.night .rf-clock small,body.nigh
 @media (max-width:999px){.brand b{font-size:26.4px}}
 nav.tools{display:flex;flex-wrap:nowrap;align-items:center}
 nav.tools button{flex:none}
+.top-actions{right:10px!important}
+header{padding-right:58px!important}
