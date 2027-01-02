@@ -435,3 +435,4 @@ body:not(.rf-wide) :is(.rf-rail, .rf-clock, .rf-now, .rf-primary, .rf-undo, .rf-
 
 /* Clock and weather line join the room names in Bitcount Ink. */
 .today-clock,.today-date,.today-condition,.garden-clock{font-family:'Bitcount Ink','IBM Plex Sans',system-ui,sans-serif}
+.rf-clock b,.rf-clock small,.rf-clock .rf-day{font-family:'Bitcount Ink','IBM Plex Sans',system-ui,sans-serif}
