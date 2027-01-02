@@ -425,3 +425,7 @@ body:not(.rf-wide) :is(.rf-rail, .rf-clock, .rf-now, .rf-primary, .rf-undo, .rf-
   .rf-empty { grid-column: 1 / -1; margin: 8px 6px 12px; font: 500 13px var(--font); color: var(--ink-dim); }
   @media (max-width: 1180px) { .rf-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .rf-paste { width: 200px; } }
 }
+
+/* Cabin Condensed descenders (the g in Snug) need room: no tight leading. */
+.brand b{line-height:1.18;padding-bottom:.1em}
+.brand>#brand{overflow:visible}
