@@ -463,3 +463,5 @@ header{padding-right:116px}
   body.rf-wide .rf-clock{top:calc(var(--sat) + 76px)}
   body.rf-wide:not(.exploring) .top-actions{opacity:1;pointer-events:auto;visibility:visible}
 }
+.top-actions{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important}
+.top-actions #bSearch{width:44px;height:44px;background:none!important;border:0!important;box-shadow:none!important}
