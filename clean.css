@@ -242,7 +242,7 @@
 .radio-library.is-playing .radio-vinyl { animation:radio-spin 3.2s linear infinite; }
 @keyframes radio-spin { to { transform:rotate(360deg); } }
 .radio-library .radio-library-titles > small.radio-onair { display:inline-flex; align-items:center; gap:7px; color:#f5b49a; font:800 11px/1 var(--font); letter-spacing:.14em; }
-.radio-library .radio-library-titles h2 { margin:8px 0 4px; color:#fff6ef; font:600 clamp(28px,7vw,36px)/1.05 'JetBrains Mono',sans-serif; }
+.radio-library .radio-library-titles h2 { margin:8px 0 4px; color:#fff6ef; font:600 clamp(28px,7vw,36px)/1.05 'M PLUS U',sans-serif; }
 .radio-library .radio-library-titles .radio-library-station-name { margin:0; color:#e9cfc2; font:700 13px/1.35 var(--font); overflow-wrap:anywhere; }
 /* Equalizer bars. */
 .radio-eq { display:inline-flex; align-items:flex-end; gap:2px; height:12px; }

@@ -11,7 +11,7 @@
 .launcher-tile b{display:block;font-size:13px;line-height:1.3;margin-top:8px}.launcher-icon{font-size:26px}
 .dashboard-form{display:grid;gap:14px}.dashboard-form label{display:grid;gap:6px}.dashboard-form .chipbtn{justify-self:start}
 .file-row{display:flex;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid var(--chip)}
-.file-info{flex:1;min-width:0}.file-title{display:block;border:0;padding:0;margin-bottom:4px;text-align:left;background:transparent;color:var(--ink);font:600 17px 'JetBrains Mono',sans-serif;cursor:pointer;overflow-wrap:anywhere}
+.file-info{flex:1;min-width:0}.file-title{display:block;border:0;padding:0;margin-bottom:4px;text-align:left;background:transparent;color:var(--ink);font:600 17px 'M PLUS U',sans-serif;cursor:pointer;overflow-wrap:anywhere}
 .file-more summary{cursor:pointer;border-radius:12px;padding:8px;background:var(--chip);list-style:none}.file-more summary::-webkit-details-marker{display:none}
 .file-more[open]{max-width:45%}.file-actions{display:grid;gap:5px;padding-top:8px}.file-actions .chipbtn{padding:6px 12px;font-size:13px}
 .files-empty{padding:20px 0;line-height:1.6}.file-photo{display:block;width:100%;border-radius:16px}

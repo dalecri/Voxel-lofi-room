@@ -74,7 +74,7 @@
 .future-mail .future-mail-toolbar button { flex:none; margin:0; min-height:36px; padding:6px 8px; border:0; border-radius:12px; background:var(--chip); color:var(--ink); box-shadow:none; font:700 12px/1.3 Nunito,sans-serif; }
 .future-mail .pixel-postcard .future-mail-subject { box-sizing:border-box; width:100%; position:relative; display:block; min-height:44px; padding-right:54px; margin:0; }
 .future-mail .future-mail-subject .mailwin-key { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
-.future-mail .pixel-postcard .future-mail-subject input.mailwin-val { width:100%; padding:4px 0; border:0; border-radius:8px; background:transparent; color:var(--ink); font:500 22px/1.5 'JetBrains Mono',sans-serif; }
+.future-mail .pixel-postcard .future-mail-subject input.mailwin-val { width:100%; padding:4px 0; border:0; border-radius:8px; background:transparent; color:var(--ink); font:500 22px/1.5 'M PLUS U',sans-serif; }
 .future-mail .future-mail-subject .postcard-stamp { right:0; top:0; width:40px; height:40px; box-sizing:border-box; border:1px solid var(--line); border-radius:12px; background:var(--chip); }
 .future-mail-details { position:relative; flex:none; padding-bottom:8px; border-bottom:1px solid var(--line); }
 .future-mail-details summary { display:flex; align-items:center; gap:8px; min-height:32px; cursor:pointer; color:var(--ink-dim); font:700 12px/1.3 Nunito,sans-serif; list-style:none; }

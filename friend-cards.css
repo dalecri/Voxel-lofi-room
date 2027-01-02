@@ -15,14 +15,14 @@
 .friend-mini .friend-flap { transform:none; }
 .friend-mini .friend-seal { opacity:1; }
 .friend-saved-copy { min-width:0; }
-.friend-saved-copy b { display:block; font:600 18px/1.2 'JetBrains Mono',sans-serif; overflow-wrap:anywhere; }
+.friend-saved-copy b { display:block; font:600 18px/1.2 'M PLUS U',sans-serif; overflow-wrap:anywhere; }
 .friend-saved-copy small { display:block; margin-top:6px; color:var(--ink-dim); font:13px/1.4 Nunito,sans-serif; }
 .friend-card-remove { min-width:44px; min-height:44px; border:0; border-radius:14px; padding:8px; background:transparent; color:var(--ink-dim); font:700 15px Nunito,sans-serif; }
 .friend-card-view { padding:0 0 8px; }
 .friend-card-status { min-height:20px; margin:6px 0 14px; text-align:center; color:var(--ink-dim); font-size:13px; }
 .friend-card-stage { position:relative; isolation:isolate; max-width:420px; margin:0 auto; padding:0 12px 66px; }
 .friend-card-info { position:relative; z-index:2; max-width:340px; margin:0 auto; padding:20px; border:2px solid #b29a78; border-radius:4px; background:#fff6e4; color:#514237; box-shadow:4px 5px 0 #bfa78744,0 16px 30px #0001; text-align:center; overflow-wrap:anywhere; }
-.friend-card-info h3 { margin:10px 0; font:600 clamp(23px,6vw,30px)/1.1 'JetBrains Mono',sans-serif; color:#514237; }
+.friend-card-info h3 { margin:10px 0; font:600 clamp(23px,6vw,30px)/1.1 'M PLUS U',sans-serif; color:#514237; }
 .friend-card-info .muted { color:#87745d; margin:8px 0; font-size:14px; }
 .friend-card-eyebrow { margin:0; color:#94784d; font:800 10px/1.5 Nunito,sans-serif; letter-spacing:.15em; }
 .friend-card-meta { margin:14px 0 0; color:#87745d; font-size:12px; }
