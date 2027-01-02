@@ -372,7 +372,6 @@ function startLofiRooms() {
     actions:{
       launch:launchTool,
       depart:beginControlReturn,
-      chooseShortcut:appShortcutSheet,
       addPortal:()=>dashboard.addPortal(),
       navigate:navigateSpace,
     },
