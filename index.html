@@ -547,6 +547,270 @@
 <!-- UI refresh (design 3a, Dec 2026): one frosted material, serif titles, left rail on wide screens. Loaded last. -->
 <link rel="stylesheet" href="refresh.css?v=20270101-fonts3">
 <link rel="stylesheet" href="polish.css?v=20270101-fonts3">
+<style id="pixel-ui">
+/* LOFI ROOMS · Pixel furniture UI
+   Same room, controls, storage, layouts and motion. Only surfaces and typography.
+   Solid painted-wood and moonlit enamel, with stepped, close-to-object shadows. */
+:root {
+  --pixel: 'Bitcount Ink', 'VT323', monospace;
+  --display: var(--pixel);
+  --serif: var(--pixel);
+  --font: 'IBM Plex Sans', system-ui, sans-serif;
+  --ink: #382c32;
+  --ink-dim: #66534e;
+  --ink-3: #795f56;
+  --ink-off: #a59888;
+  --on-ink: #fff7e7;
+  --panel-solid: #fff3dd;
+  --panel: #fff3dd;
+  --glass: #fff3dd;
+  --glass-strong: #fff6e7;
+  --glass-modal: #fff6e7;
+  --glass-edge: #b99579;
+  --glass-shine: #fffdf3;
+  --glass-drop: #78583d35;
+  --line: #d7bea5;
+  --chip: #f1dfc7;
+  --tile: #f8e9d4;
+  --tile-on: #ecd0b4;
+  --hover: #f3dfc5;
+  --accent: #ad4d35;
+  --danger: #9c392f;
+  --hub-coral: #ad4d35;
+  --hub-coral-ink: #fff7e7;
+  --px-rim: #b99579;
+  --px-edge: #cfac85;
+  --px-up: #fffdf2;
+  --px-shadow: #613f3560;
+  --px-active: #92513c;
+  --px-active-ink: #fff7e7;
+  --shadow: inset 0 1px 0 var(--px-up), 0 3px 0 var(--px-edge), 0 5px 0 var(--px-shadow);
+}
+body.night {
+  --ink: #f5e8d9;
+  --ink-dim: #cbbcd2;
+  --ink-3: #b1a5c0;
+  --ink-off: #80758e;
+  --on-ink: #252137;
+  --panel-solid: #302b47;
+  --panel: #302b47;
+  --glass: #302b47;
+  --glass-strong: #39334f;
+  --glass-modal: #37304d;
+  --glass-edge: #665675;
+  --glass-shine: #554667;
+  --glass-drop: #14122590;
+  --line: #5a4e68;
+  --chip: #42394f;
+  --tile: #40374f;
+  --tile-on: #59465e;
+  --hover: #51445d;
+  --accent: #f1aa7d;
+  --danger: #ffae9b;
+  --hub-coral: #edab85;
+  --hub-coral-ink: #2c2033;
+  --px-rim: #776385;
+  --px-edge: #211d37;
+  --px-up: #544761;
+  --px-shadow: #151327aa;
+  --px-active: #e3ac83;
+  --px-active-ink: #2c2033;
+}
+/* Crisp panel frames; preserve the scene's atmosphere, art, and layout. */
+.panel,.rf-glass,#tray,.toast,#intro .card0,#photo .photo-bar,#filming .film-pill,
+.sheet .body,#sheetBody[data-hub],.rf-rooms,.rf-paste {
+  border-radius: 6px !important;
+  border-color: var(--px-rim) !important;
+  box-shadow: var(--shadow) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.panel,.rf-glass,#tray,.toast,#intro .card0,#photo .photo-bar,#filming .film-pill,
+.sheet .body:not([data-tool]):not(:has(.drift-reader,.future-mail,#lettersView)),#sheetBody[data-hub] {
+  background: var(--panel-solid) !important;
+}
+#intro { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+body.rf-wide .sheet .body,body.rf-wide #sheetBody[data-hub] { border-radius: 6px !important; }
+/* Scene labels are the exception: airy type on the scene and no chrome. */
+body.rf-wide .brand { background:none !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; }
+body.rf-wide .brand b { text-shadow: 0 2px var(--px-up); }
+body.night.rf-wide .brand b { text-shadow: 0 2px #16142a; }
+body.rf-wide .rf-clock { text-shadow: 0 2px var(--px-up); }
+body.night.rf-wide .rf-clock { text-shadow: 0 2px #16142a; }
+body.rf-wide .rf-dots i { border-radius: 1px; }
+.hud { background:var(--panel-solid); border:1px solid var(--px-rim); border-radius:3px; box-shadow:0 2px var(--px-edge); -webkit-backdrop-filter:none; backdrop-filter:none; }
+/* Keep the room render clear; the panel silhouette is intentional but compact. */
+body.rf-wide .rot,body:not(.rf-wide) .rot { background:var(--panel-solid); border:1px solid var(--px-rim); border-radius:6px; box-shadow:var(--shadow); -webkit-backdrop-filter:none; backdrop-filter:none; }
+body.rf-wide .rot button,body:not(.rf-wide) .rot button { background:transparent !important; border:0 !important; border-radius:3px !important; box-shadow:none !important; }
+body.rf-wide .rot #bWalls.on,body:not(.rf-wide) .rot #bWalls.on { background:var(--px-active)!important; color:var(--px-active-ink); }
+/* Button family: like little painted keycaps, not pills. */
+:is(.rf-ink,.rf-done,.rf-primary button,.rf-rail-item,.rf-undo button,
+    .rf-now-play,.rf-now-open,.rf-tab,.rf-card,.tools button,.dock .dock-tab,
+    .tab,.chipbtn,.swatch,.traychip,.savechip,header .chip,#introGo,#introEmpty,#introRestore,
+    #photo .photo-bar > button,#photo .photo-bar > a,#filming button,.primary,
+    .home-app-add,.keep-go,.keep-no,#no3d button,.sheet button.close,.sheet .x,
+    #sheetBody[data-hub] .hub-row,#sheetBody[data-hub] .hub-card > button,
+    #sheetBody[data-hub="lane"] .lane > .lane-wind,#sheetBody[data-hub="tools"] .shelf-foot .home-app-add) {
+  border-radius: 3px !important;
+}
+:is(.rf-ink,.rf-done,#introGo,.dock #bEdit,.keep-go,.primary,.photo-invite) {
+  background:var(--px-active) !important;
+  color:var(--px-active-ink) !important;
+  box-shadow:inset 0 1px 0 #ffffff32,0 2px 0 var(--px-shadow) !important;
+  border:1px solid var(--px-rim) !important;
+}
+.dock #bEdit { border:3px solid var(--panel-solid) !important; border-radius:5px !important; }
+:is(.rf-rail-item.on,.dock .dock-tab[aria-current="page"],.tools button.on,
+    .rf-tab.on,.tab.on,.chipbtn.on,.swatch.on) {
+  background:var(--px-active)!important;
+  color:var(--px-active-ink)!important;
+  box-shadow: inset 0 -2px 0 #00000020 !important;
+}
+body.rf-wide #tray .tabs .tab.on,body.rf-wide #tray .tabs.rail .tab.icon.on { background: var(--px-active); color: var(--px-active-ink); }
+body.rf-wide #tray .row .swatch.on { background:var(--tile-on)!important; color:var(--ink)!important; box-shadow: inset 0 0 0 2px var(--px-active)!important; }
+:is(.rf-rail-item,.rf-undo button,.dock .dock-tab,.tools button,.rf-ghost,.rot button,.rf-now-play):not(.on):hover { background:var(--hover)!important; }
+:is(.rf-rail-item,.dock .dock-tab,.rf-primary button,.rf-done,.tools button,.chipbtn,.tab,.rf-tab,.swatch,#introGo):active:not(:disabled) { box-shadow:inset 0 2px 0 #00000015!important; }
+:is(.rf-rail-item,.dock .dock-tab,.rf-primary button,.rf-done,.tools button,.chipbtn,.tab,.rf-tab,.swatch,#introGo):focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.rf-rail-div,.rf-insp-foot,.intro-foot { border-color:var(--line); }
+.rf-rail-div { background:var(--line); }
+.rf-place i { border-radius:0; }
+#tray .tabs .tab,body.rf-wide #tray .tabs .tab,body.rf-wide #tray .tabs.rail .tab.icon {
+  border-radius:3px !important; border:1px solid var(--line); font-weight:600;
+}
+#tray .row .swatch,body.rf-wide #tray .row .swatch { border-radius:4px !important; border:1px solid var(--line); }
+#tray .row .swatch img { image-rendering:auto; }
+#furnitureSearch,body.rf-wide #furnitureSearch,.rf-paste,.atlas-search input {
+  border-radius:3px!important; border:1px solid var(--px-rim)!important; box-shadow:inset 0 2px 0 var(--chip);
+}
+#furnitureSearch:focus { outline:2px solid var(--accent); outline-offset:0; }
+/* Accent type: substantial headings and primary labels, never dense reading. */
+.brand b,#intro h1,#no3d h1,#sheetBody[data-hub] .hub-title,.rf-insp-head h2,
+.home-tab-hello,.rooms-views .rooms-name,.rf-rooms h2,.rf-clock b,.rf-clock small,
+#cozyMoments h2,#crate h3 { font-family:var(--pixel)!important; font-weight:600!important; letter-spacing:0; }
+#intro h1 { font-size:36px; line-height:1.15; }
+#sheetBody[data-hub] .hub-title,.rf-insp-head h2 { font-size:28px; line-height:1.15; }
+#sheetBody:not([data-hub]) > h2:first-of-type,#sheetBody .app-sheet-heading h2,#sheetBody .home-sheet-title h2,
+#menu-lane .rooms-heading h2 { font:600 28px/1.18 var(--pixel)!important; letter-spacing:0; }
+.home-tab-hello { font-size:25px; line-height:1.2; }
+#sheetBody[data-hub="tools"] .home-group-title,#sheetBody[data-hub="settings"] #menu-settings .settings-group-title,
+#sheetBody .new-room .preset-group > summary,.tab-worlds { font:600 20px/1.2 var(--pixel); letter-spacing:0; }
+.rf-primary button,#introGo,.rf-done { font-family:var(--pixel)!important; font-size:19px!important; font-weight:600!important; line-height:1.1!important; }
+.rf-done { font-size:17px!important; }
+.rf-clock .rf-day,.today-date,.today-condition { font-family:var(--pixel); font-size:14px; }
+.rf-rail-item,.dock .dock-tab,.tools span { font-family:var(--font); font-weight:600; font-size:12px; letter-spacing:0; }
+:is(.rf-rail,.rf-primary,.rf-undo,.rot,.tools,.dock,header .chips) svg {
+  stroke-linecap:square; stroke-linejoin:miter;
+}
+/* Room cards are little framed pictures. Keep shelf art unboxed. */
+:is(.intro-room .intro-art,.home-tab-room .home-tab-thumb,.rf-thumb,.card .art,
+    #sheetBody .new-room .card .art,.home-tab-card,.card,.rf-card,.shop-card,
+    #sheetBody[data-hub] .hub-card,#sheetBody[data-hub="lane"] .lane-street,
+    #sheetBody[data-hub="settings"] #menu-settings .settings-toggle-grid,
+    .keep-card,.intro-room .intro-art .art,.swatch canvas) {
+  border-radius:4px!important;
+}
+:is(.intro-room .intro-art,.home-tab-room .home-tab-thumb,.rf-thumb,#sheetBody .new-room .card .art) {
+  border:1px solid var(--px-rim);
+  box-shadow:0 2px 0 var(--px-edge);
+}
+.intro-room.on .intro-art,.home-tab-room.is-here .home-tab-thumb { box-shadow:0 0 0 2px var(--panel-solid),0 0 0 4px var(--accent); }
+#intro .intro-head img { border-radius:4px; image-rendering:auto; }
+#intro .pick { font-family:var(--font); }
+#sheetBody[data-hub="settings"] #menu-settings .toggle:not(.settings-action) i {
+  border-radius:3px; box-shadow:inset 0 2px 0 #00000020;
+}
+#sheetBody[data-hub="settings"] #menu-settings .toggle:not(.settings-action) i::after {
+  border-radius:2px; box-shadow:0 1px 0 #00000035;
+}
+#sheetBody[data-hub="settings"] #menu-settings .toggle.on:not(.settings-action) i { background:var(--px-active); }
+#sheetBody[data-hub="lane"] .hub-card > p,#sheetBody[data-hub="lane"] .hub-card .lane-todo { color:var(--hub-coral-ink); }
+#sheetBody[data-hub="today"] .hub-row-lane,#sheetBody[data-hub="today"] .hub-row-lane small { color:var(--hub-coral-ink); }
+#photo figcaption span { font-style:normal; }
+#photo .photo-bar .photo-invite.done { background:var(--px-active); }
+@media(max-width:560px) {
+  #intro h1 { font-size:30px; }
+  #intro .card0 { max-height:calc(100% - 24px); }
+  .brand b { font-size:22px; }
+  .dock .dock-tab { font-size:11px; }
+  .dock #bEdit span { font-family:var(--font); font-size:10px; }
+  #introGo { font-size:17px!important; padding-inline:16px; }
+  #introRestore,#introEmpty { padding-inline:8px; font-size:12px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .rf-ink,.rf-done,.rf-primary button,.tools button,.dock-tab,.rf-rail-item { transition:none!important; }
+}
+
+/* Pixel pictograms: visual-only masks; native SVG semantics and buttons remain intact. */
+:is(#hub-tab-today) > svg {background:currentColor; mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M5%201h1v1h-1zM6%201h1v1h-1zM4%202h1v1h-1zM5%202h1v1h-1zM6%202h1v1h-1zM7%202h1v1h-1zM3%203h1v1h-1zM4%203h1v1h-1zM7%203h1v1h-1zM8%203h1v1h-1zM2%204h1v1h-1zM3%204h1v1h-1zM8%204h1v1h-1zM9%204h1v1h-1zM1%205h1v1h-1zM2%205h1v1h-1zM9%205h1v1h-1zM10%205h1v1h-1zM2%206h1v1h-1zM9%206h1v1h-1zM2%207h1v1h-1zM5%207h1v1h-1zM6%207h1v1h-1zM9%207h1v1h-1zM2%208h1v1h-1zM5%208h1v1h-1zM6%208h1v1h-1zM9%208h1v1h-1zM2%209h1v1h-1zM5%209h1v1h-1zM6%209h1v1h-1zM9%209h1v1h-1zM2%2010h1v1h-1zM3%2010h1v1h-1zM4%2010h1v1h-1zM5%2010h1v1h-1zM6%2010h1v1h-1zM7%2010h1v1h-1zM8%2010h1v1h-1zM9%2010h1v1h-1z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat; -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M5%201h1v1h-1zM6%201h1v1h-1zM4%202h1v1h-1zM5%202h1v1h-1zM6%202h1v1h-1zM7%202h1v1h-1zM3%203h1v1h-1zM4%203h1v1h-1zM7%203h1v1h-1zM8%203h1v1h-1zM2%204h1v1h-1zM3%204h1v1h-1zM8%204h1v1h-1zM9%204h1v1h-1zM1%205h1v1h-1zM2%205h1v1h-1zM9%205h1v1h-1zM10%205h1v1h-1zM2%206h1v1h-1zM9%206h1v1h-1zM2%207h1v1h-1zM5%207h1v1h-1zM6%207h1v1h-1zM9%207h1v1h-1zM2%208h1v1h-1zM5%208h1v1h-1zM6%208h1v1h-1zM9%208h1v1h-1zM2%209h1v1h-1zM5%209h1v1h-1zM6%209h1v1h-1zM9%209h1v1h-1zM2%2010h1v1h-1zM3%2010h1v1h-1zM4%2010h1v1h-1zM5%2010h1v1h-1zM6%2010h1v1h-1zM7%2010h1v1h-1zM8%2010h1v1h-1zM9%2010h1v1h-1z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;}
+:is(#hub-tab-today) > svg > * { visibility:hidden; }
+:is(.rf-rail-item[data-go="rooms"],#bMenu,#hub-tab-tools) > svg {background:currentColor; mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M1%201h1v1h-1zM2%201h1v1h-1zM3%201h1v1h-1zM4%201h1v1h-1zM5%201h1v1h-1zM7%201h1v1h-1zM8%201h1v1h-1zM9%201h1v1h-1zM10%201h1v1h-1zM1%202h1v1h-1zM5%202h1v1h-1zM7%202h1v1h-1zM10%202h1v1h-1zM1%203h1v1h-1zM5%203h1v1h-1zM7%203h1v1h-1zM10%203h1v1h-1zM1%204h1v1h-1zM2%204h1v1h-1zM3%204h1v1h-1zM4%204h1v1h-1zM5%204h1v1h-1zM7%204h1v1h-1zM8%204h1v1h-1zM9%204h1v1h-1zM10%204h1v1h-1zM1%206h1v1h-1zM2%206h1v1h-1zM3%206h1v1h-1zM4%206h1v1h-1zM5%206h1v1h-1zM7%206h1v1h-1zM8%206h1v1h-1zM9%206h1v1h-1zM10%206h1v1h-1zM1%207h1v1h-1zM5%207h1v1h-1zM7%207h1v1h-1zM10%207h1v1h-1zM1%208h1v1h-1zM5%208h1v1h-1zM7%208h1v1h-1zM10%208h1v1h-1zM1%209h1v1h-1zM2%209h1v1h-1zM3%209h1v1h-1zM4%209h1v1h-1zM5%209h1v1h-1zM7%209h1v1h-1zM8%209h1v1h-1zM9%209h1v1h-1zM10%209h1v1h-1z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat; -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M1%201h1v1h-1zM2%201h1v1h-1zM3%201h1v1h-1zM4%201h1v1h-1zM5%201h1v1h-1zM7%201h1v1h-1zM8%201h1v1h-1zM9%201h1v1h-1zM10%201h1v1h-1zM1%202h1v1h-1zM5%202h1v1h-1zM7%202h1v1h-1zM10%202h1v1h-1zM1%203h1v1h-1zM5%203h1v1h-1zM7%203h1v1h-1zM10%203h1v1h-1zM1%204h1v1h-1zM2%204h1v1h-1zM3%204h1v1h-1zM4%204h1v1h-1zM5%204h1v1h-1zM7%204h1v1h-1zM8%204h1v1h-1zM9%204h1v1h-1zM10%204h1v1h-1zM1%206h1v1h-1zM2%206h1v1h-1zM3%206h1v1h-1zM4%206h1v1h-1zM5%206h1v1h-1zM7%206h1v1h-1zM8%206h1v1h-1zM9%206h1v1h-1zM10%206h1v1h-1zM1%207h1v1h-1zM5%207h1v1h-1zM7%207h1v1h-1zM10%207h1v1h-1zM1%208h1v1h-1zM5%208h1v1h-1zM7%208h1v1h-1zM10%208h1v1h-1zM1%209h1v1h-1zM2%209h1v1h-1zM3%209h1v1h-1zM4%209h1v1h-1zM5%209h1v1h-1zM7%209h1v1h-1zM8%209h1v1h-1zM9%209h1v1h-1zM10%209h1v1h-1z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;}
+:is(.rf-rail-item[data-go="rooms"],#bMenu,#hub-tab-tools) > svg > * { visibility:hidden; }
+:is(.rf-rail-item[data-go="lane"],#hub-tab-lane,#bLane) > svg {background:currentColor; mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M3%201h1v1h-1zM4%201h1v1h-1zM5%201h1v1h-1zM6%201h1v1h-1zM7%201h1v1h-1zM8%201h1v1h-1zM2%202h1v1h-1zM3%202h1v1h-1zM4%202h1v1h-1zM5%202h1v1h-1zM6%202h1v1h-1zM7%202h1v1h-1zM8%202h1v1h-1zM9%202h1v1h-1zM1%203h1v1h-1zM2%203h1v1h-1zM3%203h1v1h-1zM4%203h1v1h-1zM5%203h1v1h-1zM6%203h1v1h-1zM7%203h1v1h-1zM8%203h1v1h-1zM9%203h1v1h-1zM10%203h1v1h-1zM1%204h1v1h-1zM3%204h1v1h-1zM5%204h1v1h-1zM7%204h1v1h-1zM9%204h1v1h-1zM2%205h1v1h-1zM3%205h1v1h-1zM4%205h1v1h-1zM5%205h1v1h-1zM6%205h1v1h-1zM7%205h1v1h-1zM8%205h1v1h-1zM9%205h1v1h-1zM2%206h1v1h-1zM9%206h1v1h-1zM2%207h1v1h-1zM4%207h1v1h-1zM5%207h1v1h-1zM7%207h1v1h-1zM9%207h1v1h-1zM2%208h1v1h-1zM4%208h1v1h-1zM5%208h1v1h-1zM9%208h1v1h-1zM2%209h1v1h-1zM4%209h1v1h-1zM5%209h1v1h-1zM9%209h1v1h-1zM2%2010h1v1h-1zM3%2010h1v1h-1zM4%2010h1v1h-1zM5%2010h1v1h-1zM6%2010h1v1h-1zM7%2010h1v1h-1zM8%2010h1v1h-1zM9%2010h1v1h-1z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat; -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M3%201h1v1h-1zM4%201h1v1h-1zM5%201h1v1h-1zM6%201h1v1h-1zM7%201h1v1h-1zM8%201h1v1h-1zM2%202h1v1h-1zM3%202h1v1h-1zM4%202h1v1h-1zM5%202h1v1h-1zM6%202h1v1h-1zM7%202h1v1h-1zM8%202h1v1h-1zM9%202h1v1h-1zM1%203h1v1h-1zM2%203h1v1h-1zM3%203h1v1h-1zM4%203h1v1h-1zM5%203h1v1h-1zM6%203h1v1h-1zM7%203h1v1h-1zM8%203h1v1h-1zM9%203h1v1h-1zM10%203h1v1h-1zM1%204h1v1h-1zM3%204h1v1h-1zM5%204h1v1h-1zM7%204h1v1h-1zM9%204h1v1h-1zM2%205h1v1h-1zM3%205h1v1h-1zM4%205h1v1h-1zM5%205h1v1h-1zM6%205h1v1h-1zM7%205h1v1h-1zM8%205h1v1h-1zM9%205h1v1h-1zM2%206h1v1h-1zM9%206h1v1h-1zM2%207h1v1h-1zM4%207h1v1h-1zM5%207h1v1h-1zM7%207h1v1h-1zM9%207h1v1h-1zM2%208h1v1h-1zM4%208h1v1h-1zM5%208h1v1h-1zM9%208h1v1h-1zM2%209h1v1h-1zM4%209h1v1h-1zM5%209h1v1h-1zM9%209h1v1h-1zM2%2010h1v1h-1zM3%2010h1v1h-1zM4%2010h1v1h-1zM5%2010h1v1h-1zM6%2010h1v1h-1zM7%2010h1v1h-1zM8%2010h1v1h-1zM9%2010h1v1h-1z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;}
+:is(.rf-rail-item[data-go="lane"],#hub-tab-lane,#bLane) > svg > * { visibility:hidden; }
+:is(.rf-rail-item[data-go="tools"]) > svg {background:currentColor; mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M1%202h1v1h-1zM2%202h1v1h-1zM3%202h1v1h-1zM4%202h1v1h-1zM5%202h1v1h-1zM7%202h1v1h-1zM8%202h1v1h-1zM9%202h1v1h-1zM10%202h1v1h-1zM5%203h1v1h-1zM6%203h1v1h-1zM7%203h1v1h-1zM5%204h1v1h-1zM7%204h1v1h-1zM5%205h1v1h-1zM6%205h1v1h-1zM7%205h1v1h-1zM2%206h1v1h-1zM3%206h1v1h-1zM4%206h1v1h-1zM2%207h1v1h-1zM4%207h1v1h-1zM1%208h1v1h-1zM2%208h1v1h-1zM3%208h1v1h-1zM4%208h1v1h-1zM5%208h1v1h-1zM7%208h1v1h-1zM8%208h1v1h-1zM9%208h1v1h-1zM10%208h1v1h-1zM2%209h1v1h-1zM3%209h1v1h-1zM4%209h1v1h-1z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat; -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M1%202h1v1h-1zM2%202h1v1h-1zM3%202h1v1h-1zM4%202h1v1h-1zM5%202h1v1h-1zM7%202h1v1h-1zM8%202h1v1h-1zM9%202h1v1h-1zM10%202h1v1h-1zM5%203h1v1h-1zM6%203h1v1h-1zM7%203h1v1h-1zM5%204h1v1h-1zM7%204h1v1h-1zM5%205h1v1h-1zM6%205h1v1h-1zM7%205h1v1h-1zM2%206h1v1h-1zM3%206h1v1h-1zM4%206h1v1h-1zM2%207h1v1h-1zM4%207h1v1h-1zM1%208h1v1h-1zM2%208h1v1h-1zM3%208h1v1h-1zM4%208h1v1h-1zM5%208h1v1h-1zM7%208h1v1h-1zM8%208h1v1h-1zM9%208h1v1h-1zM10%208h1v1h-1zM2%209h1v1h-1zM3%209h1v1h-1zM4%209h1v1h-1z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;}
+:is(.rf-rail-item[data-go="tools"]) > svg > * { visibility:hidden; }
+:is(.rf-rail-item[data-go="snap"],#bShare) > svg {background:currentColor; mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M4%201h1v1h-1zM5%201h1v1h-1zM6%201h1v1h-1zM7%201h1v1h-1zM3%202h1v1h-1zM4%202h1v1h-1zM5%202h1v1h-1zM6%202h1v1h-1zM7%202h1v1h-1zM8%202h1v1h-1zM1%203h1v1h-1zM2%203h1v1h-1zM3%203h1v1h-1zM4%203h1v1h-1zM5%203h1v1h-1zM6%203h1v1h-1zM7%203h1v1h-1zM8%203h1v1h-1zM9%203h1v1h-1zM10%203h1v1h-1zM1%204h1v1h-1zM10%204h1v1h-1zM1%205h1v1h-1zM4%205h1v1h-1zM5%205h1v1h-1zM6%205h1v1h-1zM7%205h1v1h-1zM10%205h1v1h-1zM1%206h1v1h-1zM4%206h1v1h-1zM7%206h1v1h-1zM10%206h1v1h-1zM1%207h1v1h-1zM4%207h1v1h-1zM7%207h1v1h-1zM10%207h1v1h-1zM1%208h1v1h-1zM4%208h1v1h-1zM5%208h1v1h-1zM6%208h1v1h-1zM7%208h1v1h-1zM10%208h1v1h-1zM1%209h1v1h-1zM10%209h1v1h-1zM1%2010h1v1h-1zM2%2010h1v1h-1zM3%2010h1v1h-1zM4%2010h1v1h-1zM5%2010h1v1h-1zM6%2010h1v1h-1zM7%2010h1v1h-1zM8%2010h1v1h-1zM9%2010h1v1h-1zM10%2010h1v1h-1z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat; -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M4%201h1v1h-1zM5%201h1v1h-1zM6%201h1v1h-1zM7%201h1v1h-1zM3%202h1v1h-1zM4%202h1v1h-1zM5%202h1v1h-1zM6%202h1v1h-1zM7%202h1v1h-1zM8%202h1v1h-1zM1%203h1v1h-1zM2%203h1v1h-1zM3%203h1v1h-1zM4%203h1v1h-1zM5%203h1v1h-1zM6%203h1v1h-1zM7%203h1v1h-1zM8%203h1v1h-1zM9%203h1v1h-1zM10%203h1v1h-1zM1%204h1v1h-1zM10%204h1v1h-1zM1%205h1v1h-1zM4%205h1v1h-1zM5%205h1v1h-1zM6%205h1v1h-1zM7%205h1v1h-1zM10%205h1v1h-1zM1%206h1v1h-1zM4%206h1v1h-1zM7%206h1v1h-1zM10%206h1v1h-1zM1%207h1v1h-1zM4%207h1v1h-1zM7%207h1v1h-1zM10%207h1v1h-1zM1%208h1v1h-1zM4%208h1v1h-1zM5%208h1v1h-1zM6%208h1v1h-1zM7%208h1v1h-1zM10%208h1v1h-1zM1%209h1v1h-1zM10%209h1v1h-1zM1%2010h1v1h-1zM2%2010h1v1h-1zM3%2010h1v1h-1zM4%2010h1v1h-1zM5%2010h1v1h-1zM6%2010h1v1h-1zM7%2010h1v1h-1zM8%2010h1v1h-1zM9%2010h1v1h-1zM10%2010h1v1h-1z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;}
+:is(.rf-rail-item[data-go="snap"],#bShare) > svg > * { visibility:hidden; }
+:is(.rf-rail-item[data-go="you"],#hub-tab-you,#bCharacter) > svg {background:currentColor; mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M4%201h1v1h-1zM5%201h1v1h-1zM6%201h1v1h-1zM7%201h1v1h-1zM3%202h1v1h-1zM4%202h1v1h-1zM5%202h1v1h-1zM6%202h1v1h-1zM7%202h1v1h-1zM8%202h1v1h-1zM3%203h1v1h-1zM8%203h1v1h-1zM3%204h1v1h-1zM8%204h1v1h-1zM4%205h1v1h-1zM5%205h1v1h-1zM6%205h1v1h-1zM7%205h1v1h-1zM3%207h1v1h-1zM4%207h1v1h-1zM5%207h1v1h-1zM6%207h1v1h-1zM7%207h1v1h-1zM8%207h1v1h-1zM2%208h1v1h-1zM3%208h1v1h-1zM8%208h1v1h-1zM9%208h1v1h-1zM2%209h1v1h-1zM9%209h1v1h-1zM2%2010h1v1h-1zM3%2010h1v1h-1zM4%2010h1v1h-1zM5%2010h1v1h-1zM6%2010h1v1h-1zM7%2010h1v1h-1zM8%2010h1v1h-1zM9%2010h1v1h-1z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat; -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M4%201h1v1h-1zM5%201h1v1h-1zM6%201h1v1h-1zM7%201h1v1h-1zM3%202h1v1h-1zM4%202h1v1h-1zM5%202h1v1h-1zM6%202h1v1h-1zM7%202h1v1h-1zM8%202h1v1h-1zM3%203h1v1h-1zM8%203h1v1h-1zM3%204h1v1h-1zM8%204h1v1h-1zM4%205h1v1h-1zM5%205h1v1h-1zM6%205h1v1h-1zM7%205h1v1h-1zM3%207h1v1h-1zM4%207h1v1h-1zM5%207h1v1h-1zM6%207h1v1h-1zM7%207h1v1h-1zM8%207h1v1h-1zM2%208h1v1h-1zM3%208h1v1h-1zM8%208h1v1h-1zM9%208h1v1h-1zM2%209h1v1h-1zM9%209h1v1h-1zM2%2010h1v1h-1zM3%2010h1v1h-1zM4%2010h1v1h-1zM5%2010h1v1h-1zM6%2010h1v1h-1zM7%2010h1v1h-1zM8%2010h1v1h-1zM9%2010h1v1h-1z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;}
+:is(.rf-rail-item[data-go="you"],#hub-tab-you,#bCharacter) > svg > * { visibility:hidden; }
+:is(.rf-ghost,#bSurprise) > svg {background:currentColor; mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M1%201h1v1h-1zM2%201h1v1h-1zM3%201h1v1h-1zM4%201h1v1h-1zM5%201h1v1h-1zM6%201h1v1h-1zM7%201h1v1h-1zM8%201h1v1h-1zM9%201h1v1h-1zM10%201h1v1h-1zM1%202h1v1h-1zM10%202h1v1h-1zM1%203h1v1h-1zM3%203h1v1h-1zM4%203h1v1h-1zM6%203h1v1h-1zM7%203h1v1h-1zM10%203h1v1h-1zM1%204h1v1h-1zM3%204h1v1h-1zM4%204h1v1h-1zM6%204h1v1h-1zM7%204h1v1h-1zM10%204h1v1h-1zM1%205h1v1h-1zM10%205h1v1h-1zM1%206h1v1h-1zM10%206h1v1h-1zM1%207h1v1h-1zM3%207h1v1h-1zM4%207h1v1h-1zM6%207h1v1h-1zM7%207h1v1h-1zM10%207h1v1h-1zM1%208h1v1h-1zM3%208h1v1h-1zM4%208h1v1h-1zM6%208h1v1h-1zM7%208h1v1h-1zM10%208h1v1h-1zM1%209h1v1h-1zM10%209h1v1h-1zM1%2010h1v1h-1zM2%2010h1v1h-1zM3%2010h1v1h-1zM4%2010h1v1h-1zM5%2010h1v1h-1zM6%2010h1v1h-1zM7%2010h1v1h-1zM8%2010h1v1h-1zM9%2010h1v1h-1zM10%2010h1v1h-1z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat; -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M1%201h1v1h-1zM2%201h1v1h-1zM3%201h1v1h-1zM4%201h1v1h-1zM5%201h1v1h-1zM6%201h1v1h-1zM7%201h1v1h-1zM8%201h1v1h-1zM9%201h1v1h-1zM10%201h1v1h-1zM1%202h1v1h-1zM10%202h1v1h-1zM1%203h1v1h-1zM3%203h1v1h-1zM4%203h1v1h-1zM6%203h1v1h-1zM7%203h1v1h-1zM10%203h1v1h-1zM1%204h1v1h-1zM3%204h1v1h-1zM4%204h1v1h-1zM6%204h1v1h-1zM7%204h1v1h-1zM10%204h1v1h-1zM1%205h1v1h-1zM10%205h1v1h-1zM1%206h1v1h-1zM10%206h1v1h-1zM1%207h1v1h-1zM3%207h1v1h-1zM4%207h1v1h-1zM6%207h1v1h-1zM7%207h1v1h-1zM10%207h1v1h-1zM1%208h1v1h-1zM3%208h1v1h-1zM4%208h1v1h-1zM6%208h1v1h-1zM7%208h1v1h-1zM10%208h1v1h-1zM1%209h1v1h-1zM10%209h1v1h-1zM1%2010h1v1h-1zM2%2010h1v1h-1zM3%2010h1v1h-1zM4%2010h1v1h-1zM5%2010h1v1h-1zM6%2010h1v1h-1zM7%2010h1v1h-1zM8%2010h1v1h-1zM9%2010h1v1h-1zM10%2010h1v1h-1z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;}
+:is(.rf-ghost,#bSurprise) > svg > * { visibility:hidden; }
+:is(.rf-ink,#bEdit) > svg {background:currentColor; mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M8%201h1v1h-1zM9%201h1v1h-1zM7%202h1v1h-1zM8%202h1v1h-1zM9%202h1v1h-1zM10%202h1v1h-1zM6%203h1v1h-1zM7%203h1v1h-1zM8%203h1v1h-1zM10%203h1v1h-1zM5%204h1v1h-1zM6%204h1v1h-1zM7%204h1v1h-1zM9%204h1v1h-1zM4%205h1v1h-1zM5%205h1v1h-1zM6%205h1v1h-1zM8%205h1v1h-1zM3%206h1v1h-1zM4%206h1v1h-1zM5%206h1v1h-1zM7%206h1v1h-1zM2%207h1v1h-1zM3%207h1v1h-1zM4%207h1v1h-1zM6%207h1v1h-1zM2%208h1v1h-1zM3%208h1v1h-1zM5%208h1v1h-1zM1%209h1v1h-1zM2%209h1v1h-1zM3%209h1v1h-1zM4%209h1v1h-1zM1%2010h1v1h-1zM2%2010h1v1h-1zM3%2010h1v1h-1z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat; -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M8%201h1v1h-1zM9%201h1v1h-1zM7%202h1v1h-1zM8%202h1v1h-1zM9%202h1v1h-1zM10%202h1v1h-1zM6%203h1v1h-1zM7%203h1v1h-1zM8%203h1v1h-1zM10%203h1v1h-1zM5%204h1v1h-1zM6%204h1v1h-1zM7%204h1v1h-1zM9%204h1v1h-1zM4%205h1v1h-1zM5%205h1v1h-1zM6%205h1v1h-1zM8%205h1v1h-1zM3%206h1v1h-1zM4%206h1v1h-1zM5%206h1v1h-1zM7%206h1v1h-1zM2%207h1v1h-1zM3%207h1v1h-1zM4%207h1v1h-1zM6%207h1v1h-1zM2%208h1v1h-1zM3%208h1v1h-1zM5%208h1v1h-1zM1%209h1v1h-1zM2%209h1v1h-1zM3%209h1v1h-1zM4%209h1v1h-1zM1%2010h1v1h-1zM2%2010h1v1h-1zM3%2010h1v1h-1z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;}
+:is(.rf-ink,#bEdit) > svg > * { visibility:hidden; }
+:is(.rf-done,.tools [data-mode="explore"]) > svg {background:currentColor; mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M9%202h1v1h-1zM10%202h1v1h-1zM8%203h1v1h-1zM9%203h1v1h-1zM10%203h1v1h-1zM7%204h1v1h-1zM8%204h1v1h-1zM9%204h1v1h-1zM6%205h1v1h-1zM7%205h1v1h-1zM8%205h1v1h-1zM1%206h1v1h-1zM2%206h1v1h-1zM5%206h1v1h-1zM6%206h1v1h-1zM7%206h1v1h-1zM1%207h1v1h-1zM2%207h1v1h-1zM3%207h1v1h-1zM4%207h1v1h-1zM5%207h1v1h-1zM6%207h1v1h-1zM2%208h1v1h-1zM3%208h1v1h-1zM4%208h1v1h-1zM5%208h1v1h-1zM3%209h1v1h-1zM4%209h1v1h-1z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat; -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M9%202h1v1h-1zM10%202h1v1h-1zM8%203h1v1h-1zM9%203h1v1h-1zM10%203h1v1h-1zM7%204h1v1h-1zM8%204h1v1h-1zM9%204h1v1h-1zM6%205h1v1h-1zM7%205h1v1h-1zM8%205h1v1h-1zM1%206h1v1h-1zM2%206h1v1h-1zM5%206h1v1h-1zM6%206h1v1h-1zM7%206h1v1h-1zM1%207h1v1h-1zM2%207h1v1h-1zM3%207h1v1h-1zM4%207h1v1h-1zM5%207h1v1h-1zM6%207h1v1h-1zM2%208h1v1h-1zM3%208h1v1h-1zM4%208h1v1h-1zM5%208h1v1h-1zM3%209h1v1h-1zM4%209h1v1h-1z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;}
+:is(.rf-done,.tools [data-mode="explore"]) > svg > * { visibility:hidden; }
+:is(.tools [data-tool="add"],#bAppShortcut) > svg {background:currentColor; mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M5%202h1v1h-1zM6%202h1v1h-1zM5%203h1v1h-1zM6%203h1v1h-1zM5%204h1v1h-1zM6%204h1v1h-1zM2%205h1v1h-1zM3%205h1v1h-1zM4%205h1v1h-1zM5%205h1v1h-1zM6%205h1v1h-1zM7%205h1v1h-1zM8%205h1v1h-1zM9%205h1v1h-1zM2%206h1v1h-1zM3%206h1v1h-1zM4%206h1v1h-1zM5%206h1v1h-1zM6%206h1v1h-1zM7%206h1v1h-1zM8%206h1v1h-1zM9%206h1v1h-1zM5%207h1v1h-1zM6%207h1v1h-1zM5%208h1v1h-1zM6%208h1v1h-1zM5%209h1v1h-1zM6%209h1v1h-1z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat; -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M5%202h1v1h-1zM6%202h1v1h-1zM5%203h1v1h-1zM6%203h1v1h-1zM5%204h1v1h-1zM6%204h1v1h-1zM2%205h1v1h-1zM3%205h1v1h-1zM4%205h1v1h-1zM5%205h1v1h-1zM6%205h1v1h-1zM7%205h1v1h-1zM8%205h1v1h-1zM9%205h1v1h-1zM2%206h1v1h-1zM3%206h1v1h-1zM4%206h1v1h-1zM5%206h1v1h-1zM6%206h1v1h-1zM7%206h1v1h-1zM8%206h1v1h-1zM9%206h1v1h-1zM5%207h1v1h-1zM6%207h1v1h-1zM5%208h1v1h-1zM6%208h1v1h-1zM5%209h1v1h-1zM6%209h1v1h-1z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;}
+:is(.tools [data-tool="add"],#bAppShortcut) > svg > * { visibility:hidden; }
+:is(#bUndo) > svg {background:currentColor; mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M4%201h1v1h-1zM5%201h1v1h-1zM3%202h1v1h-1zM4%202h1v1h-1zM5%202h1v1h-1zM2%203h1v1h-1zM3%203h1v1h-1zM4%203h1v1h-1zM5%203h1v1h-1zM1%204h1v1h-1zM2%204h1v1h-1zM3%204h1v1h-1zM4%204h1v1h-1zM5%204h1v1h-1zM6%204h1v1h-1zM7%204h1v1h-1zM8%204h1v1h-1zM2%205h1v1h-1zM3%205h1v1h-1zM4%205h1v1h-1zM5%205h1v1h-1zM8%205h1v1h-1zM9%205h1v1h-1zM3%206h1v1h-1zM4%206h1v1h-1zM5%206h1v1h-1zM9%206h1v1h-1zM10%206h1v1h-1zM4%207h1v1h-1zM5%207h1v1h-1zM9%207h1v1h-1zM10%207h1v1h-1zM9%208h1v1h-1zM10%208h1v1h-1zM2%209h1v1h-1zM3%209h1v1h-1zM4%209h1v1h-1zM5%209h1v1h-1zM6%209h1v1h-1zM7%209h1v1h-1zM8%209h1v1h-1zM9%209h1v1h-1z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat; -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M4%201h1v1h-1zM5%201h1v1h-1zM3%202h1v1h-1zM4%202h1v1h-1zM5%202h1v1h-1zM2%203h1v1h-1zM3%203h1v1h-1zM4%203h1v1h-1zM5%203h1v1h-1zM1%204h1v1h-1zM2%204h1v1h-1zM3%204h1v1h-1zM4%204h1v1h-1zM5%204h1v1h-1zM6%204h1v1h-1zM7%204h1v1h-1zM8%204h1v1h-1zM2%205h1v1h-1zM3%205h1v1h-1zM4%205h1v1h-1zM5%205h1v1h-1zM8%205h1v1h-1zM9%205h1v1h-1zM3%206h1v1h-1zM4%206h1v1h-1zM5%206h1v1h-1zM9%206h1v1h-1zM10%206h1v1h-1zM4%207h1v1h-1zM5%207h1v1h-1zM9%207h1v1h-1zM10%207h1v1h-1zM9%208h1v1h-1zM10%208h1v1h-1zM2%209h1v1h-1zM3%209h1v1h-1zM4%209h1v1h-1zM5%209h1v1h-1zM6%209h1v1h-1zM7%209h1v1h-1zM8%209h1v1h-1zM9%209h1v1h-1z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;}
+:is(#bUndo) > svg > * { visibility:hidden; }
+:is(#bRedo) > svg {background:currentColor; mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M6%201h1v1h-1zM7%201h1v1h-1zM6%202h1v1h-1zM7%202h1v1h-1zM8%202h1v1h-1zM6%203h1v1h-1zM7%203h1v1h-1zM8%203h1v1h-1zM9%203h1v1h-1zM3%204h1v1h-1zM4%204h1v1h-1zM5%204h1v1h-1zM6%204h1v1h-1zM7%204h1v1h-1zM8%204h1v1h-1zM9%204h1v1h-1zM10%204h1v1h-1zM2%205h1v1h-1zM3%205h1v1h-1zM6%205h1v1h-1zM7%205h1v1h-1zM8%205h1v1h-1zM9%205h1v1h-1zM1%206h1v1h-1zM2%206h1v1h-1zM6%206h1v1h-1zM7%206h1v1h-1zM8%206h1v1h-1zM1%207h1v1h-1zM2%207h1v1h-1zM6%207h1v1h-1zM7%207h1v1h-1zM1%208h1v1h-1zM2%208h1v1h-1zM2%209h1v1h-1zM3%209h1v1h-1zM4%209h1v1h-1zM5%209h1v1h-1zM6%209h1v1h-1zM7%209h1v1h-1zM8%209h1v1h-1zM9%209h1v1h-1z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat; -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M6%201h1v1h-1zM7%201h1v1h-1zM6%202h1v1h-1zM7%202h1v1h-1zM8%202h1v1h-1zM6%203h1v1h-1zM7%203h1v1h-1zM8%203h1v1h-1zM9%203h1v1h-1zM3%204h1v1h-1zM4%204h1v1h-1zM5%204h1v1h-1zM6%204h1v1h-1zM7%204h1v1h-1zM8%204h1v1h-1zM9%204h1v1h-1zM10%204h1v1h-1zM2%205h1v1h-1zM3%205h1v1h-1zM6%205h1v1h-1zM7%205h1v1h-1zM8%205h1v1h-1zM9%205h1v1h-1zM1%206h1v1h-1zM2%206h1v1h-1zM6%206h1v1h-1zM7%206h1v1h-1zM8%206h1v1h-1zM1%207h1v1h-1zM2%207h1v1h-1zM6%207h1v1h-1zM7%207h1v1h-1zM1%208h1v1h-1zM2%208h1v1h-1zM2%209h1v1h-1zM3%209h1v1h-1zM4%209h1v1h-1zM5%209h1v1h-1zM6%209h1v1h-1zM7%209h1v1h-1zM8%209h1v1h-1zM9%209h1v1h-1z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;}
+:is(#bRedo) > svg > * { visibility:hidden; }
+:is(.rf-rail-item[data-go="room"]) > svg {background:currentColor; mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M5%201h1v1h-1zM6%201h1v1h-1zM3%202h1v1h-1zM4%202h1v1h-1zM7%202h1v1h-1zM8%202h1v1h-1zM2%203h1v1h-1zM9%203h1v1h-1zM1%204h1v1h-1zM4%204h1v1h-1zM5%204h1v1h-1zM6%204h1v1h-1zM7%204h1v1h-1zM10%204h1v1h-1zM1%205h1v1h-1zM2%205h1v1h-1zM3%205h1v1h-1zM8%205h1v1h-1zM9%205h1v1h-1zM10%205h1v1h-1zM1%206h1v1h-1zM5%206h1v1h-1zM6%206h1v1h-1zM10%206h1v1h-1zM1%207h1v1h-1zM5%207h1v1h-1zM6%207h1v1h-1zM10%207h1v1h-1zM1%208h1v1h-1zM2%208h1v1h-1zM5%208h1v1h-1zM6%208h1v1h-1zM9%208h1v1h-1zM10%208h1v1h-1zM2%209h1v1h-1zM3%209h1v1h-1zM5%209h1v1h-1zM6%209h1v1h-1zM8%209h1v1h-1zM9%209h1v1h-1zM4%2010h1v1h-1zM5%2010h1v1h-1zM6%2010h1v1h-1zM7%2010h1v1h-1z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat; -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M5%201h1v1h-1zM6%201h1v1h-1zM3%202h1v1h-1zM4%202h1v1h-1zM7%202h1v1h-1zM8%202h1v1h-1zM2%203h1v1h-1zM9%203h1v1h-1zM1%204h1v1h-1zM4%204h1v1h-1zM5%204h1v1h-1zM6%204h1v1h-1zM7%204h1v1h-1zM10%204h1v1h-1zM1%205h1v1h-1zM2%205h1v1h-1zM3%205h1v1h-1zM8%205h1v1h-1zM9%205h1v1h-1zM10%205h1v1h-1zM1%206h1v1h-1zM5%206h1v1h-1zM6%206h1v1h-1zM10%206h1v1h-1zM1%207h1v1h-1zM5%207h1v1h-1zM6%207h1v1h-1zM10%207h1v1h-1zM1%208h1v1h-1zM2%208h1v1h-1zM5%208h1v1h-1zM6%208h1v1h-1zM9%208h1v1h-1zM10%208h1v1h-1zM2%209h1v1h-1zM3%209h1v1h-1zM5%209h1v1h-1zM6%209h1v1h-1zM8%209h1v1h-1zM9%209h1v1h-1zM4%2010h1v1h-1zM5%2010h1v1h-1zM6%2010h1v1h-1zM7%2010h1v1h-1z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;}
+:is(.rf-rail-item[data-go="room"]) > svg > * { visibility:hidden; }
+:is(.tools [data-tool="move"]) > svg {background:currentColor; mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M5%201h1v1h-1zM6%201h1v1h-1zM4%202h1v1h-1zM5%202h1v1h-1zM6%202h1v1h-1zM7%202h1v1h-1zM5%203h1v1h-1zM6%203h1v1h-1zM2%204h1v1h-1zM5%204h1v1h-1zM6%204h1v1h-1zM9%204h1v1h-1zM1%205h1v1h-1zM2%205h1v1h-1zM3%205h1v1h-1zM4%205h1v1h-1zM5%205h1v1h-1zM6%205h1v1h-1zM7%205h1v1h-1zM8%205h1v1h-1zM9%205h1v1h-1zM10%205h1v1h-1zM2%206h1v1h-1zM3%206h1v1h-1zM4%206h1v1h-1zM5%206h1v1h-1zM6%206h1v1h-1zM7%206h1v1h-1zM8%206h1v1h-1zM9%206h1v1h-1zM2%207h1v1h-1zM5%207h1v1h-1zM6%207h1v1h-1zM9%207h1v1h-1zM5%208h1v1h-1zM6%208h1v1h-1zM4%209h1v1h-1zM5%209h1v1h-1zM6%209h1v1h-1zM7%209h1v1h-1zM5%2010h1v1h-1zM6%2010h1v1h-1z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat; -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M5%201h1v1h-1zM6%201h1v1h-1zM4%202h1v1h-1zM5%202h1v1h-1zM6%202h1v1h-1zM7%202h1v1h-1zM5%203h1v1h-1zM6%203h1v1h-1zM2%204h1v1h-1zM5%204h1v1h-1zM6%204h1v1h-1zM9%204h1v1h-1zM1%205h1v1h-1zM2%205h1v1h-1zM3%205h1v1h-1zM4%205h1v1h-1zM5%205h1v1h-1zM6%205h1v1h-1zM7%205h1v1h-1zM8%205h1v1h-1zM9%205h1v1h-1zM10%205h1v1h-1zM2%206h1v1h-1zM3%206h1v1h-1zM4%206h1v1h-1zM5%206h1v1h-1zM6%206h1v1h-1zM7%206h1v1h-1zM8%206h1v1h-1zM9%206h1v1h-1zM2%207h1v1h-1zM5%207h1v1h-1zM6%207h1v1h-1zM9%207h1v1h-1zM5%208h1v1h-1zM6%208h1v1h-1zM4%209h1v1h-1zM5%209h1v1h-1zM6%209h1v1h-1zM7%209h1v1h-1zM5%2010h1v1h-1zM6%2010h1v1h-1z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;}
+:is(.tools [data-tool="move"]) > svg > * { visibility:hidden; }
+:is(.tools [data-tool="turn"]) > svg {background:currentColor; mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M4%201h1v1h-1zM5%201h1v1h-1zM6%201h1v1h-1zM7%201h1v1h-1zM8%201h1v1h-1zM2%202h1v1h-1zM3%202h1v1h-1zM8%202h1v1h-1zM9%202h1v1h-1zM1%203h1v1h-1zM2%203h1v1h-1zM9%203h1v1h-1zM10%203h1v1h-1zM1%204h1v1h-1zM2%204h1v1h-1zM9%204h1v1h-1zM10%204h1v1h-1zM1%205h1v1h-1zM2%205h1v1h-1zM1%206h1v1h-1zM2%206h1v1h-1zM7%206h1v1h-1zM8%206h1v1h-1zM9%206h1v1h-1zM10%206h1v1h-1zM11%206h1v1h-1zM1%207h1v1h-1zM2%207h1v1h-1zM7%207h1v1h-1zM8%207h1v1h-1zM9%207h1v1h-1zM10%207h1v1h-1zM2%208h1v1h-1zM3%208h1v1h-1zM8%208h1v1h-1zM9%208h1v1h-1zM10%208h1v1h-1zM4%209h1v1h-1zM5%209h1v1h-1zM6%209h1v1h-1zM7%209h1v1h-1zM9%209h1v1h-1zM10%209h1v1h-1z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat; -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M4%201h1v1h-1zM5%201h1v1h-1zM6%201h1v1h-1zM7%201h1v1h-1zM8%201h1v1h-1zM2%202h1v1h-1zM3%202h1v1h-1zM8%202h1v1h-1zM9%202h1v1h-1zM1%203h1v1h-1zM2%203h1v1h-1zM9%203h1v1h-1zM10%203h1v1h-1zM1%204h1v1h-1zM2%204h1v1h-1zM9%204h1v1h-1zM10%204h1v1h-1zM1%205h1v1h-1zM2%205h1v1h-1zM1%206h1v1h-1zM2%206h1v1h-1zM7%206h1v1h-1zM8%206h1v1h-1zM9%206h1v1h-1zM10%206h1v1h-1zM11%206h1v1h-1zM1%207h1v1h-1zM2%207h1v1h-1zM7%207h1v1h-1zM8%207h1v1h-1zM9%207h1v1h-1zM10%207h1v1h-1zM2%208h1v1h-1zM3%208h1v1h-1zM8%208h1v1h-1zM9%208h1v1h-1zM10%208h1v1h-1zM4%209h1v1h-1zM5%209h1v1h-1zM6%209h1v1h-1zM7%209h1v1h-1zM9%209h1v1h-1zM10%209h1v1h-1z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;}
+:is(.tools [data-tool="turn"]) > svg > * { visibility:hidden; }
+:is(.tools [data-tool="remove"]) > svg {background:currentColor; mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M4%201h1v1h-1zM5%201h1v1h-1zM6%201h1v1h-1zM7%201h1v1h-1zM4%202h1v1h-1zM7%202h1v1h-1zM2%203h1v1h-1zM3%203h1v1h-1zM4%203h1v1h-1zM5%203h1v1h-1zM6%203h1v1h-1zM7%203h1v1h-1zM8%203h1v1h-1zM9%203h1v1h-1zM3%204h1v1h-1zM4%204h1v1h-1zM5%204h1v1h-1zM6%204h1v1h-1zM7%204h1v1h-1zM8%204h1v1h-1zM3%205h1v1h-1zM8%205h1v1h-1zM3%206h1v1h-1zM5%206h1v1h-1zM6%206h1v1h-1zM8%206h1v1h-1zM3%207h1v1h-1zM5%207h1v1h-1zM6%207h1v1h-1zM8%207h1v1h-1zM3%208h1v1h-1zM5%208h1v1h-1zM6%208h1v1h-1zM8%208h1v1h-1zM3%209h1v1h-1zM8%209h1v1h-1zM3%2010h1v1h-1zM4%2010h1v1h-1zM5%2010h1v1h-1zM6%2010h1v1h-1zM7%2010h1v1h-1zM8%2010h1v1h-1z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat; -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M4%201h1v1h-1zM5%201h1v1h-1zM6%201h1v1h-1zM7%201h1v1h-1zM4%202h1v1h-1zM7%202h1v1h-1zM2%203h1v1h-1zM3%203h1v1h-1zM4%203h1v1h-1zM5%203h1v1h-1zM6%203h1v1h-1zM7%203h1v1h-1zM8%203h1v1h-1zM9%203h1v1h-1zM3%204h1v1h-1zM4%204h1v1h-1zM5%204h1v1h-1zM6%204h1v1h-1zM7%204h1v1h-1zM8%204h1v1h-1zM3%205h1v1h-1zM8%205h1v1h-1zM3%206h1v1h-1zM5%206h1v1h-1zM6%206h1v1h-1zM8%206h1v1h-1zM3%207h1v1h-1zM5%207h1v1h-1zM6%207h1v1h-1zM8%207h1v1h-1zM3%208h1v1h-1zM5%208h1v1h-1zM6%208h1v1h-1zM8%208h1v1h-1zM3%209h1v1h-1zM8%209h1v1h-1zM3%2010h1v1h-1zM4%2010h1v1h-1zM5%2010h1v1h-1zM6%2010h1v1h-1zM7%2010h1v1h-1zM8%2010h1v1h-1z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;}
+:is(.tools [data-tool="remove"]) > svg > * { visibility:hidden; }
+:is(.tools [data-tool="paint"]) > svg {background:currentColor; mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M1%201h1v1h-1zM2%201h1v1h-1zM3%201h1v1h-1zM4%201h1v1h-1zM5%201h1v1h-1zM6%201h1v1h-1zM7%201h1v1h-1zM8%201h1v1h-1zM1%202h1v1h-1zM8%202h1v1h-1zM1%203h1v1h-1zM2%203h1v1h-1zM3%203h1v1h-1zM4%203h1v1h-1zM5%203h1v1h-1zM6%203h1v1h-1zM7%203h1v1h-1zM8%203h1v1h-1zM8%204h1v1h-1zM8%205h1v1h-1zM9%205h1v1h-1zM10%205h1v1h-1zM10%206h1v1h-1zM7%207h1v1h-1zM8%207h1v1h-1zM9%207h1v1h-1zM10%207h1v1h-1zM7%208h1v1h-1zM8%208h1v1h-1zM7%209h1v1h-1zM8%209h1v1h-1zM7%2010h1v1h-1zM8%2010h1v1h-1z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat; -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M1%201h1v1h-1zM2%201h1v1h-1zM3%201h1v1h-1zM4%201h1v1h-1zM5%201h1v1h-1zM6%201h1v1h-1zM7%201h1v1h-1zM8%201h1v1h-1zM1%202h1v1h-1zM8%202h1v1h-1zM1%203h1v1h-1zM2%203h1v1h-1zM3%203h1v1h-1zM4%203h1v1h-1zM5%203h1v1h-1zM6%203h1v1h-1zM7%203h1v1h-1zM8%203h1v1h-1zM8%204h1v1h-1zM8%205h1v1h-1zM9%205h1v1h-1zM10%205h1v1h-1zM10%206h1v1h-1zM7%207h1v1h-1zM8%207h1v1h-1zM9%207h1v1h-1zM10%207h1v1h-1zM7%208h1v1h-1zM8%208h1v1h-1zM7%209h1v1h-1zM8%209h1v1h-1zM7%2010h1v1h-1zM8%2010h1v1h-1z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;}
+:is(.tools [data-tool="paint"]) > svg > * { visibility:hidden; }
+:is(.tools [data-tool="pick"]) > svg {background:currentColor; mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M8%201h1v1h-1zM9%201h1v1h-1zM7%202h1v1h-1zM8%202h1v1h-1zM9%202h1v1h-1zM10%202h1v1h-1zM6%203h1v1h-1zM7%203h1v1h-1zM8%203h1v1h-1zM9%203h1v1h-1zM10%203h1v1h-1zM11%203h1v1h-1zM5%204h1v1h-1zM6%204h1v1h-1zM7%204h1v1h-1zM10%204h1v1h-1zM4%205h1v1h-1zM5%205h1v1h-1zM6%205h1v1h-1zM9%205h1v1h-1zM3%206h1v1h-1zM4%206h1v1h-1zM5%206h1v1h-1zM8%206h1v1h-1zM2%207h1v1h-1zM3%207h1v1h-1zM4%207h1v1h-1zM7%207h1v1h-1zM2%208h1v1h-1zM3%208h1v1h-1zM6%208h1v1h-1zM1%209h1v1h-1zM2%209h1v1h-1zM3%209h1v1h-1zM5%209h1v1h-1zM1%2010h1v1h-1zM2%2010h1v1h-1zM3%2010h1v1h-1zM4%2010h1v1h-1z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat; -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20d%3D%22M8%201h1v1h-1zM9%201h1v1h-1zM7%202h1v1h-1zM8%202h1v1h-1zM9%202h1v1h-1zM10%202h1v1h-1zM6%203h1v1h-1zM7%203h1v1h-1zM8%203h1v1h-1zM9%203h1v1h-1zM10%203h1v1h-1zM11%203h1v1h-1zM5%204h1v1h-1zM6%204h1v1h-1zM7%204h1v1h-1zM10%204h1v1h-1zM4%205h1v1h-1zM5%205h1v1h-1zM6%205h1v1h-1zM9%205h1v1h-1zM3%206h1v1h-1zM4%206h1v1h-1zM5%206h1v1h-1zM8%206h1v1h-1zM2%207h1v1h-1zM3%207h1v1h-1zM4%207h1v1h-1zM7%207h1v1h-1zM2%208h1v1h-1zM3%208h1v1h-1zM6%208h1v1h-1zM1%209h1v1h-1zM2%209h1v1h-1zM3%209h1v1h-1zM5%209h1v1h-1zM1%2010h1v1h-1zM2%2010h1v1h-1zM3%2010h1v1h-1zM4%2010h1v1h-1z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;}
+:is(.tools [data-tool="pick"]) > svg > * { visibility:hidden; }
+/* Bitcount Ink is a multicolour display face. For actionable labels use its
+   existing monochrome companion, keeping contrast intact on filled keycaps. */
+.rf-primary button,#introGo,.rf-done { font-family:'VT323',var(--font)!important; font-size:24px!important; font-weight:400!important; letter-spacing:.015em; }
+.rf-done { font-size:20px!important; }
+.intro-room.on .intro-art,.home-tab-room.is-here .home-tab-thumb { outline:2px solid var(--accent); outline-offset:-2px; border-color:var(--accent); }
+.intro-room.on b { color:var(--accent); }
+.rf-rooms { background:var(--panel-solid)!important; border:1px solid var(--px-rim)!important; }
+@media(max-width:560px) { #introGo { font-size:23px!important; } }
+/* The decorating rail inherits a more-specific old capsule rule. */
+body.rf-wide:not(.exploring) .rot,body.rf-wide .rot,body:not(.rf-wide) .rot {
+  border-radius:6px!important; background:var(--panel-solid)!important;
+  border:1px solid var(--px-rim)!important; box-shadow:var(--shadow)!important;
+  -webkit-backdrop-filter:none!important; backdrop-filter:none!important;
+}
+/* Keep each functional tool's own pastel/monochrome palette. Carry the pixel
+   frame language into it without replacing its chosen colours or controls. */
+#sheetBody[data-tool] {
+  --px-active:var(--ps-dark,var(--ink)); --px-active-ink:var(--ps-on-dark,var(--panel-solid));
+  --px-rim:var(--ps-edge,var(--line)); --px-edge:var(--ps-edge,var(--line));
+  --px-up:var(--ps-light,var(--panel-solid));
+}
+#sheetBody:has(.drift-reader) { --px-active:var(--db-dark,var(--ink)); --px-active-ink:var(--db-on-dark,var(--panel-solid)); --px-rim:var(--db-edge,var(--line)); }
+#sheetBody:has(.future-mail) { --px-active:var(--fm-dark,var(--ink)); --px-active-ink:var(--fm-on-dark,var(--panel-solid)); --px-rim:var(--fm-edge,var(--line)); }
+#sheetBody:has(#lettersView) { --px-active:var(--tw-dark,var(--ink)); --px-active-ink:var(--tw-on-dark,var(--panel-solid)); --px-rim:var(--tw-edge,var(--line)); }
+#sheetBody[data-tool] :is(.app-sheet-heading .sheet-icon,.control-back,.sheet-close,.french-close,
+.roomtool-card,.dashboard-file,.file-row,.calendar-detail section,.widget-destinations li,
+.calendar-day,.tea-pill,.dashboard-tabs [role=tab],.roomtool-list > *) { border-radius:4px!important; }
+#sheetBody[data-tool] :is(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),textarea,select) { border-radius:3px!important; }
+#sheetBody[data-tool] :is(.grocery-add-button,.tea-start,.idea-jar .chipbtn,.dashboard-form button[type=submit],.calendar-form button[type=submit]) { border-radius:3px!important; }
+#sheetBody[data-tool] .app-sheet-heading h2 { font-size:clamp(20px,5vw,27px)!important; overflow-wrap:anywhere; }
+#tray .row .swatch.on { background:var(--tile-on)!important; color:var(--ink)!important; box-shadow:inset 0 0 0 2px var(--px-active)!important; }
+#tray .row .swatch.on span { color:var(--ink)!important; }
+
+</style>
 </head>
 <body class="exploring">
 <div id="bg"></div>
