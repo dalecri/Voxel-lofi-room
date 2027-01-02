@@ -506,3 +506,5 @@ nav.tools button svg{width:19px;height:19px}
 nav.tools{transform:translateX(-50%) scale(.95)!important;transform-origin:bottom center}
 nav.tools{transform:translateX(-50%) scale(1)!important}
 .explorebar.dock{zoom:.95}
+.explorebar.dock{zoom:1;height:60px!important;padding:6px!important;align-items:center}
+.explorebar.dock .dock-tab{height:48px!important}
