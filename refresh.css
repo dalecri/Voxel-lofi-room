@@ -503,3 +503,4 @@ nav.tools{height:56px!important;padding:5px!important}
 nav.tools button{height:46px!important;padding:7px 11px!important}
 nav.tools button span{font-size:13px}
 nav.tools button svg{width:19px;height:19px}
+nav.tools{transform:translateX(-50%) scale(.95)!important;transform-origin:bottom center}
