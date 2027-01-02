@@ -465,3 +465,5 @@ header{padding-right:116px}
 }
 .top-actions{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important}
 .top-actions #bSearch{width:44px;height:44px;background:none!important;border:0!important;box-shadow:none!important}
+.top-actions #bSave{width:44px;height:44px;background:none!important;border:0!important;box-shadow:none!important;color:inherit!important}
+body.night .rf-clock,body.night .rf-clock b,body.night .rf-clock small,body.night .rf-clock .rf-day,body.night .rf-now,body.night .rf-now *,body.night .brand b,body.night .rooms-name{color:#ffd98a!important;text-shadow:0 0 12px rgba(255,190,90,.45)}
