@@ -74,7 +74,7 @@
 .future-mail .future-mail-toolbar button { flex:none; margin:0; min-height:36px; padding:6px 8px; border:0; border-radius:12px; background:var(--chip); color:var(--ink); box-shadow:none; font:700 12px/1.3 Nunito,sans-serif; }
 .future-mail .pixel-postcard .future-mail-subject { box-sizing:border-box; width:100%; position:relative; display:block; min-height:44px; padding-right:54px; margin:0; }
 .future-mail .future-mail-subject .mailwin-key { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
-.future-mail .pixel-postcard .future-mail-subject input.mailwin-val { width:100%; padding:4px 0; border:0; border-radius:8px; background:transparent; color:var(--ink); font:500 22px/1.5 'Cabin Condensed',sans-serif; }
+.future-mail .pixel-postcard .future-mail-subject input.mailwin-val { width:100%; padding:4px 0; border:0; border-radius:8px; background:transparent; color:var(--ink); font:500 22px/1.5 'M PLUS U',sans-serif; }
 .future-mail .future-mail-subject .postcard-stamp { right:0; top:0; width:40px; height:40px; box-sizing:border-box; border:1px solid var(--line); border-radius:12px; background:var(--chip); }
 .future-mail-details { position:relative; flex:none; padding-bottom:8px; border-bottom:1px solid var(--line); }
 .future-mail-details summary { display:flex; align-items:center; gap:8px; min-height:32px; cursor:pointer; color:var(--ink-dim); font:700 12px/1.3 Nunito,sans-serif; list-style:none; }
@@ -143,8 +143,8 @@
 #sheetBody .compact-date input[type=date]::-webkit-calendar-picker-indicator { position:absolute; inset:0; width:100%; height:100%; margin:0; padding:0; cursor:pointer; }
 #sheetBody .compact-date-target:has(input:focus-visible) { outline:2px solid var(--accent); outline-offset:2px; }
 #sheetBody .calendar-date-label { display:flex; align-items:center; gap:12px; }
-/* Letters to future you, lavender edition: a floating card in Cabin Condensed. Same palette day and night. */
-#sheetBody:has(.future-mail) { --fm-bg:#f7f2eb; --fm-surface:#efe6da; --fm-card:#efe6da; --fm-light:#fffaf3; --fm-edge:#e6dccf; --fm-ink:#211d1a; --fm-muted:#9a8f85; --fm-dark:#d2a65a; --fm-on-dark:#ffffff; --fm-font:'Cabin Condensed',Nunito,sans-serif;
+/* Letters to future you, lavender edition: a floating card in M PLUS U. Same palette day and night. */
+#sheetBody:has(.future-mail) { --fm-bg:#f7f2eb; --fm-surface:#efe6da; --fm-card:#efe6da; --fm-light:#fffaf3; --fm-edge:#e6dccf; --fm-ink:#211d1a; --fm-muted:#9a8f85; --fm-dark:#d2a65a; --fm-on-dark:#ffffff; --fm-font:'M PLUS U',Nunito,sans-serif;
   left:0; right:0; bottom:0; max-width:560px; height:min(88dvh,800px); max-height:none; margin:0 auto; padding:22px 22px calc(var(--sab,0px) + 20px); border-radius:40px 40px 0 0; background:var(--fm-bg); color:var(--fm-ink); font-family:var(--fm-font); }
 #sheetBody:has(.future-mail) > .grab { display:none; }
 #sheetBody .future-mail-heading { display:grid; grid-template-columns:48px minmax(0,1fr) auto; align-items:center; gap:10px; margin:0 0 14px; }

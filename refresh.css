@@ -26,9 +26,9 @@
   --tile: rgba(255, 255, 255, .55);
   --tile-on: rgba(255, 255, 255, .75);
   --shadow: inset 0 1px 0 var(--glass-shine), 0 20px 44px -20px var(--glass-drop);
-  --font: 'Cabin Condensed', system-ui, sans-serif;
-  --display: 'Cabin Condensed', system-ui, sans-serif;
-  --serif: 'Cabin Condensed', ui-monospace, monospace;   /* titles only, never buttons or labels */
+  --font: 'M PLUS U', system-ui, sans-serif;
+  --display: 'M PLUS U', system-ui, sans-serif;
+  --serif: 'M PLUS U', ui-monospace, monospace;   /* titles only, never buttons or labels */
   --edge: 24px;                             /* inset from every screen edge */
   --ease: cubic-bezier(.2, .8, .2, 1);
 }
@@ -66,7 +66,7 @@ button, input { font-family: inherit; }
 }
 .sheet.is-moving .rf-glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
 
-/* Titles in Cabin Condensed */
+/* Titles in M PLUS U */
 .brand b, #sheetBody[data-hub] .hub-title, .home-tab-hello { font-family: var(--serif); font-weight: 600; letter-spacing: -.01em; }
 .brand b { font-size: 24px; line-height: 1.05; }
 #sheetBody[data-hub] .hub-title { font-size: 30px; line-height: 1.1; }
@@ -426,6 +426,9 @@ body:not(.rf-wide) :is(.rf-rail, .rf-clock, .rf-now, .rf-primary, .rf-undo, .rf-
   @media (max-width: 1180px) { .rf-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .rf-paste { width: 200px; } }
 }
 
-/* Cabin Condensed descenders (the g in Snug) need room: no tight leading. */
+/* M PLUS U descenders (the g in Snug) need room: no tight leading. */
 .brand b{line-height:1.18;padding-bottom:.1em}
 .brand>#brand{overflow:visible}
+
+/* Room names get Bitcount Ink; everything else stays M PLUS U. */
+.brand b,.rooms-views .rooms-name{font-family:'Bitcount Ink','M PLUS U',system-ui,sans-serif;font-weight:600}
