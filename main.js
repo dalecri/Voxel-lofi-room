@@ -3689,6 +3689,7 @@ function startLofiRooms() {
       [...(document.getElementById(focusState.panel)?.querySelectorAll('.toggle') || [])].find(b=>b.textContent===focusState.label)?.focus({preventScroll:true});
       body.scrollTop=focusState.top;
     }
+    h('footer','icon-credit','Pixel icons by <a href="https://www.flaticon.com/authors/magnific" target="_blank" rel="noopener noreferrer">Magnific</a> and <a href="https://www.flaticon.com/authors/adhiem" target="_blank" rel="noopener noreferrer">AdhieM</a> via <a href="https://www.flaticon.com/" target="_blank" rel="noopener noreferrer">Flaticon</a>',settingsPanel);
     if(sections.Settings.hidden)mountHubNav('today');else mountSettingsHeader();
   }
 
