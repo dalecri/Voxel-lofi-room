@@ -478,3 +478,5 @@ nav.tools{display:flex;flex-wrap:nowrap;align-items:center}
 nav.tools button{flex:none}
 .top-actions{right:10px!important}
 header{padding-right:58px!important}
+.brand #bSave{color:#ff8a66!important;background:none!important;border:0!important;box-shadow:none!important}
+.brand #bSave[hidden]{display:none!important}
