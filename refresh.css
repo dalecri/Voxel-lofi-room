@@ -26,7 +26,7 @@
   --tile: rgba(255, 255, 255, .55);
   --tile-on: rgba(255, 255, 255, .75);
   --shadow: inset 0 1px 0 var(--glass-shine), 0 20px 44px -20px var(--glass-drop);
-  --font: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font: 'M PLUS U', system-ui, sans-serif;
   --display: 'M PLUS U', system-ui, sans-serif;
   --serif: 'M PLUS U', ui-monospace, monospace;   /* titles only, never buttons or labels */
   --edge: 24px;                             /* inset from every screen edge */

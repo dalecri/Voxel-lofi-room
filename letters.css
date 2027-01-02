@@ -3,7 +3,7 @@
    Tool colors setting (tools.css) can swap it for the room's light or dark look. */
 #sheetBody:has(#lettersView) {
   --tw-bg:#f7f2eb; --tw-surface:#efe6da; --tw-raise:#fffaf3; --tw-edge:#e6dccf; --tw-ink:#211d1a; --tw-muted:#9a8f85; --tw-dark:#d2a65a; --tw-on-dark:#ffffff;
-  --tw-font:'Plus Jakarta Sans',Nunito,sans-serif;
+  --tw-font:'M PLUS U',Nunito,sans-serif;
   left:0; right:0; bottom:0; max-width:560px; height:min(88dvh,800px); max-height:none; margin:0 auto; display:flex; flex-direction:column; overflow:hidden; box-sizing:border-box;
   padding:18px 22px calc(var(--sab,0px) + 12px); border-radius:40px 40px 0 0; background:var(--tw-bg); color:var(--tw-ink); font-family:var(--tw-font);
 }
