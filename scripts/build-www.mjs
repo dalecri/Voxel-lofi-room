@@ -29,7 +29,7 @@ copyFileSync(nm('mediabunny/dist/bundles/mediabunny.min.mjs'), join(out, 'vendor
 
 // fonts: latin subsets of the weights the app uses
 let css = '';
-const fonts = { fredoka: [400, 500, 600], nunito: [400, 600, 700, 800], vt323: [400], 'plus-jakarta-sans': [500, 600, 700], 'instrument-serif': [400, '400-italic'], 'm-plus-u': [500, 600, 700] };   // JetBrains Mono: main header (brand + intro title)   // VT323: the mailbox's retro pixel type; Plus Jakarta Sans: the UI (no 800, so heavier asks settle at 700); Instrument Serif: titles
+const fonts = { fredoka: [400, 500, 600], nunito: [400, 600, 700, 800], vt323: [400], 'plus-jakarta-sans': [500, 600, 700], 'instrument-serif': [400, '400-italic'], 'cabin-condensed': [400, 500, 600, 700] };   // JetBrains Mono: main header (brand + intro title)   // VT323: the mailbox's retro pixel type; Plus Jakarta Sans: the UI (no 800, so heavier asks settle at 700); Instrument Serif: titles
 for (const [family, weights] of Object.entries(fonts)) {
   for (const w of weights) {
     const src = readFileSync(nm(`@fontsource/${family}/latin-${w}.css`), 'utf8');
