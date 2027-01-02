@@ -490,3 +490,4 @@ nav.tools{position:fixed!important;left:50%!important;right:auto!important;top:a
 nav.tools button{flex:1 1 0;min-width:0}
 .rf-now{font-size:17px}
 .rf-now small,.rf-now .rf-sub,.rf-now [class*=sub]{font-family:'IBM Plex Sans',system-ui,sans-serif!important;font-size:13px;opacity:.85}
+nav.tools{bottom:calc(var(--sab,0px) + 28px)!important}
