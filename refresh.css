@@ -493,3 +493,4 @@ nav.tools button{flex:1 1 0;min-width:0}
 nav.tools{bottom:calc(var(--sab,0px) + 28px)!important}
 nav.tools{width:min(600px,calc(100vw - 40px))!important;padding:7px 10px!important}
 nav.tools button{padding:6px 6px!important}
+nav.tools{width:min(520px,calc(100vw - 56px))!important}
